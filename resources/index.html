@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Resources</title>
+<link rel="stylesheet" href="/resources/metronome/fonts.css">
+<link rel="icon" type="image/png" href="/resources/metronome/favicon-32.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6f1f4,#10222a);--ink:light-dark(#16313a,#e6f1f4);--mut:light-dark(#527079,#9db8c0);--line:light-dark(#c6dde3,#27424c);--band:light-dark(#437f8e,#24505c);--card:light-dark(#f7fbfc,#183139);--acc:#3a8fa0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+.band{background:var(--band);color:#fff;padding:calc(28px + env(safe-area-inset-top)) 20px 28px}
+.wrap{max-width:720px;margin:0 auto}
+h1{font:700 40px/1 "Barlow Condensed",sans-serif;margin:0}
+.band p{margin:6px 0 0;opacity:.85}
+main{padding:24px 20px 60px}
+form{display:grid;gap:12px;max-width:360px}
+label{font-weight:600}
+input[type=password]{height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:inherit;padding:0 12px;font:inherit}
+.tog{display:flex;gap:10px;align-items:center;font-weight:500}
+.tog input{width:20px;height:20px;accent-color:var(--acc)}
+button{height:48px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:700 20px "Barlow Condensed",sans-serif;cursor:pointer}
+button.ghost{background:transparent;color:var(--mut);border:1.5px solid var(--line);font-size:16px;height:40px;padding:0 14px}
+.err{color:#c0533c;font-weight:600;min-height:1.5em;margin:0}
+.mut{color:var(--mut)}
+ul{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:10px}
+li a{display:block;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;color:inherit;text-decoration:none}
+li a:hover,li a:focus-visible{border-color:var(--acc)}
+li b{font:700 24px/1.1 "Barlow Condensed",sans-serif;display:block}
+li span{color:var(--mut);font-size:15px}
+textarea{width:100%;min-height:140px;font:13px ui-monospace,monospace;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:inherit;padding:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap"><h1>Resources</h1><p id="sub">Area privata.</p></div></div>
+<main class="wrap">
+
+<form id="unlock" hidden>
+  <label for="pw">Password</label>
+  <input type="password" id="pw" autocomplete="current-password" required>
+  <label class="tog"><input type="checkbox" id="rem" checked>Ricorda su questo dispositivo</label>
+  <button>Apri</button>
+  <p class="err" id="uerr" role="alert"></p>
+</form>
+
+<section id="list" hidden>
+  <ul id="items"></ul>
+  <button class="ghost" id="lock">Blocca e dimentica su questo dispositivo</button>
+</section>
+
+<form id="setup" hidden>
+  <p class="mut">Prima configurazione. Scegli una password: servirà per aprire questo elenco. Non viene mai inviata da nessuna parte.</p>
+  <label for="np1">Nuova password</label>
+  <input type="password" id="np1" autocomplete="new-password" minlength="8" required>
+  <label for="np2">Ripeti password</label>
+  <input type="password" id="np2" autocomplete="new-password" minlength="8" required>
+  <button>Crea il codice</button>
+  <p class="err" id="serr" role="alert"></p>
+</form>
+<section id="setupOut" hidden>
+  <p>Fatto. Copia questo codice e mandalo a Claude: contiene solo la chiave pubblica e la chiave privata cifrata con la tua password, quindi non è un segreto.</p>
+  <textarea id="code" readonly></textarea>
+  <p><button class="ghost" id="copy" type="button">Copia</button></p>
+</section>
+
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const S=crypto.subtle,ITER=600000,INFO=enc.encode('nicolarivo-resources-v1');
+
+// remembered private key (non-extractable CryptoKey) in IndexedDB
+function db(){return new Promise((ok,ko)=>{const r=indexedDB.open('resources',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function kv(mode,fn){const d=await db();return new Promise((ok,ko)=>{const t=d.transaction('k',mode);const r=fn(t.objectStore('k'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})}
+const getKey=()=>kv('readonly',s=>s.get('priv')).catch(()=>null);
+const putKey=k=>kv('readwrite',s=>s.put(k,'priv'));
+const delKey=()=>kv('readwrite',s=>s.delete('priv'));
+
+async function pwKey(pw,salt,iter){
+  const base=await S.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  return S.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:iter},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function openItem(priv,it){
+  const epk=await S.importKey('jwk',{kty:'EC',crv:'P-256',x:it.epk.x,y:it.epk.y,ext:true},{name:'ECDH',namedCurve:'P-256'},false,[]);
+  const bits=await S.deriveBits({name:'ECDH',public:epk},priv,256);
+  const hk=await S.importKey('raw',bits,'HKDF',false,['deriveKey']);
+  const k=await S.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:INFO},hk,{name:'AES-GCM',length:256},false,['decrypt']);
+  return JSON.parse(dec.decode(await S.decrypt({name:'AES-GCM',iv:ub64(it.iv)},k,ub64(it.ct))));
+}
+let vault;
+async function show(priv){
+  const out=[];
+  for(const it of vault.items||[]){try{out.push(await openItem(priv,it))}catch(e){}}
+  const ul=$('items');ul.textContent='';
+  for(const r of out){const li=document.createElement('li'),a=document.createElement('a'),b=document.createElement('b'),sp=document.createElement('span');
+    a.href=r.url;b.textContent=r.title;sp.textContent=r.desc||'';a.append(b,sp);li.append(a);ul.append(li)}
+  if(!out.length)ul.innerHTML='<li class="mut">Ancora nessuna risorsa.</li>';
+  $('unlock').hidden=true;$('list').hidden=false;$('sub').textContent='I tuoi strumenti.';
+}
+$('unlock').onsubmit=async e=>{
+  e.preventDefault();$('uerr').textContent='';
+  try{
+    const p=vault.priv,k=await pwKey($('pw').value,ub64(p.salt),p.iter);
+    const pk=await S.decrypt({name:'AES-GCM',iv:ub64(p.iv)},k,ub64(p.ct));
+    const priv=await S.importKey('pkcs8',pk,{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
+    $('pw').value='';
+    if($('rem').checked)await putKey(priv).catch(()=>{});
+    await show(priv);
+  }catch(err){$('uerr').textContent='Password sbagliata.'}
+};
+$('lock').onclick=async()=>{await delKey().catch(()=>{});location.reload()};
+$('setup').onsubmit=async e=>{
+  e.preventDefault();
+  if($('np1').value!==$('np2').value){$('serr').textContent='Le due password non coincidono.';return}
+  const kp=await S.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
+  const pub=await S.exportKey('jwk',kp.publicKey),pk=await S.exportKey('pkcs8',kp.privateKey);
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await S.encrypt({name:'AES-GCM',iv},await pwKey($('np1').value,salt,ITER),pk);
+  $('np1').value=$('np2').value='';
+  $('code').value=JSON.stringify({v:1,pub:{x:pub.x,y:pub.y},priv:{iter:ITER,salt:b64(salt),iv:b64(iv),ct:b64(ct)},items:[]});
+  $('setup').hidden=true;$('setupOut').hidden=false;
+};
+$('copy').onclick=()=>{navigator.clipboard?.writeText($('code').value);$('copy').textContent='Copiato'};
+(async()=>{
+  try{const r=await fetch('/resources/vault.json',{cache:'no-store'});if(r.ok)vault=await r.json()}catch(e){}
+  if(!vault||!vault.priv){$('setup').hidden=false;$('sub').textContent='Configurazione.';return}
+  const k=await getKey();
+  if(k){try{await show(k);return}catch(e){}}
+  $('unlock').hidden=false;
+})();
+</script>
+</body>
+</html>
