@@ -136,9 +136,10 @@ main h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
 <div class="grp keep"><span id="poslab">Posizioni</span><div class="seg pos" id="pos"></div></div>
 <div class="grp"><span>Manico</span><div class="seg" id="neck"></div></div>
 <div class="grp"><span>Mostra</span><div class="seg" id="crop"></div></div>
+<div class="grp"><span>Corde aperte</span><div class="seg" id="opn"></div></div>
 <div class="grp" id="triG"><span>Triangolo: da solo</span><div class="seg"><span class="seg" id="apex"></span><span class="seg" id="apexAt"></span></div></div>
 <div class="grp" id="rotG"><span>Sposta manici</span><div class="seg"><button type="button" class="rotb" id="rot">↻ Ruota</button><button type="button" class="rotb" id="vtx">▲ Vertice</button></div></div>
-<div class="grp"><span>Etichette</span><div class="seg" id="lab"></div></div>
+<div class="grp keep"><span>Etichette</span><div class="seg" id="lab"></div></div>
 <div class="grp"><span>Nomi</span><div class="seg" id="nm"></div></div>
 </div></section>
 
@@ -282,7 +283,7 @@ const book=(t,k)=>(BOOK[t][k]||BOOK.maj[k]).map(parse); // triade dominante = tr
 let st={key:0,type:'maj',kind:'scale',view:'all',neck:'oct',pos:[1,1,1,1,1],one:0,oct:0,lab:'deg',nm:'en',dir:'ud',bpm:72,sub:2,snd:true,met:false,loop:true};
 try{Object.assign(st,JSON.parse(localStorage.getItem('scaleMan')||'{}'))}catch(e){}
 if(!Array.isArray(st.kinds))st.kinds=st.kind==='stack'?['scale','triad','arp']:[st.kind||'scale'];
-if(st.crop===undefined)st.crop=0;if(!st.apex)st.apex='scale';if(!st.apexAt)st.apexAt='top';
+if(st.crop===undefined)st.crop=0;if(st.op===undefined)st.op=1;if(!st.apex)st.apex='scale';if(!st.apexAt)st.apexAt='top';
 const save=()=>{try{localStorage.setItem('scaleMan',JSON.stringify(st))}catch(e){}};
 
 // ortografia delle note
@@ -301,7 +302,8 @@ const keyLabel=i=>{const k=TYPES[st.type].keys[i];const b=st.nm==='it'?IT[k[0]]:
 function shapes(kind){
   const B=book(st.type,kind);
   return B.map((ns,i)=>{
-    const inst=[st.key,st.key-12,st.key+12].map(sh=>ns.map(n=>({...n,f:n.f+sh}))).filter(a=>a.every(n=>n.f>=0&&n.f<=NF));
+    let inst=[st.key,st.key-12,st.key+12].map(sh=>ns.map(n=>({...n,f:n.f+sh}))).filter(a=>a.every(n=>n.f>=0&&n.f<=NF));
+    if(!st.op){const no=inst.filter(a=>a.every(n=>n.f>0));inst=no.length?no:inst.map(a=>a.filter(n=>n.f>0))} // senza corde aperte: la forma si sposta all'ottava sopra
     const pref=inst.findIndex(a=>Math.max(...a.map(n=>n.f))<=19);
     let low=0;inst.forEach((a,j)=>{if(Math.min(...a.map(n=>n.f))<Math.min(...inst[low].map(n=>n.f)))low=j});
     return{i,inst,main:pref<0?inst.length-1:pref,low};
@@ -339,6 +341,7 @@ function controls(){
   $('kind').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.v;
     st.kinds=st.kinds.includes(k)?st.kinds.filter(x=>x!==k):[...st.kinds,k];if(!st.kinds.length)st.kinds=[k];stop();save();render()};
   seg('crop',[[0,'Tutto il manico'],[1,'Solo tasti usati']],'crop');
+  seg('opn',[[1,'Sì'],[0,'No']],'op',()=>{st.oct=0;stop()});
   seg('apex',Object.keys(KINDS).map(k=>[k,k==='arp'?'Arpeggio':KINDS[k]]),'apex',normTri);
   seg('apexAt',[['top','in alto'],['bot','in basso']],'apexAt',normTri);
   seg('view',[['all','Sovrapposte'],['one','Una posizione']],'view',stop);
