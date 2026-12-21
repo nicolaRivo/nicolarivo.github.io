@@ -60,7 +60,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .cvl div{white-space:nowrap}.cvl .c{color:#6fd3c6}.cvl .m{color:#ffb35c}
 .cnecks{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:14px;align-items:start}
 .cell svg{display:block;max-width:100%}
-.pos button{min-width:44px;padding:0 10px;font-weight:700;color:#fff;background:var(--c);opacity:.4}
+.pos button{min-width:44px;padding:0 10px;font-weight:700;color:#fff;background:var(--c);opacity:.6}
 .pos button[aria-pressed=true]{opacity:1;color:#fff;background:var(--c);box-shadow:0 0 0 2px #f6efe7 inset}
 .pdot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
 .cnote{font-size:12px;color:#ffb35c;line-height:1.35}
@@ -86,7 +86,7 @@ main h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
 <body>
 <header class="band"><div class="wrap">
 <h1>Scale sui cambi d'accordo</h1>
-<p>Scrivi una sequenza di accordi e scegli da quale delle cinque posizioni del libro partire: per ogni accordo vedi scala, triade e arpeggio di settima nella posizione del libro più vicina, così la mano resta nella stessa zona. Attiva «Voci» per vedere le note in comune con l'accordo prima e quelle che si spostano.</p>
+<p>Scrivi una sequenza di accordi e scegli la forma CAGED di partenza: per ogni accordo vedi scala, triade e arpeggio di settima nella forma più vicina (con le diteggiature del libro), così la mano resta nella stessa zona. Attiva «Voci» per vedere le note in comune con l'accordo prima e quelle che si spostano.</p>
 </div></header>
 
 <section class="ctrl band"><div class="wrap">
@@ -115,7 +115,7 @@ main h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
 <h2>Come funziona</h2>
 <ul>
 <li><b>Solo le forme del libro</b>: scala, triade e arpeggio sono le cinque posizioni del capitolo 3 (le stesse di «Scale sul manico»), trasportate sulla fondamentale di ogni accordo. Nessuna forma è generata.</li>
-<li><b>Posizione di partenza</b>: scegli in quale delle cinque posizioni suonare il <b>primo</b> accordo. Per ogni accordo dopo lo strumento sceglie la posizione del libro che cade più vicina a quella zona del manico (evidenziata in chiaro). Il colore e il numero sono quelli di «Scale sul manico».</li>
+<li><b>Forma di partenza</b>: scegli la forma CAGED del <b>primo</b> accordo. Le cinque posizioni del libro sono le forme CAGED: 1 = A, 2 = G, 3 = E, 4 = D, 5 = C. Per ogni accordo dopo lo strumento sceglie la forma che cade più vicina a quella zona del manico (evidenziata in chiaro). I colori sono quelli di «Scale sul manico».</li>
 <li><b>Tipi di accordo</b>: il libro ha maggiore (maj7), minore (dorica, m7) e dominante (misolidia, 7). 6 e m6 usano le forme maggiori e minori. Le alterazioni della dominante (♭9, ♯11, alt…) e il sus usano la misolidia, e lo strumento lo segnala. m7♭5, dim7, aumentati e m(maj7) non sono nel libro: la riga lo dice e non mostra forme.</li>
 <li><b>Accordi senza settima</b> (C, Am): la colonna «Settima» mostra la settima naturale della scala (Cmaj7, Am7).</li>
 <li>Accetta anche i nomi italiani (Do, Re♭, Solm7), Δ, ø, °, -7 e i bassi (C/E: il basso viene ignorato).</li>
@@ -304,6 +304,7 @@ arp:[
 "E12/3 A10/1 A13/4 D10/1 D14/4 G12/2 B11/1 B13/3 e12/2",
 "E12/1 E15/4 A13/2 A15/4 D14/3 G12/1 G15/4 B13/2 e12/1 e15/4"]}};
 const PC=['#d1495b','#e8871e','#2a9d8f','#3a6ea5','#8e5aa8'];
+const CGL=['A','G','E','D','C']; // posizioni del libro 1–5 = forme CAGED A, G, E, D, C
 const parseB=t=>t.split(' ').map(x=>{const m=x.match(/^([EADGBe])(\d+)\/(\d)$/);return{s:S.indexOf(m[1]),f:+m[2],fi:+m[3]}});
 const BK={};for(const t in BOOK){BK[t]={};for(const k of ['scale','triad','arp'])BK[t][k]=(BOOK[t][k]||BOOK.maj[k]).map(parseB)} // triade dominante = triade maggiore
 const BT={maj:{sc:'ion',tri:[0,4,7],sev:[0,4,7,11],tn:'Triade maggiore',sn:'maj7'},min:{sc:'dor',tri:[0,3,7],sev:[0,3,7,10],tn:'Triade minore',sn:'m7'},dom:{sc:'mix',tri:[0,4,7],sev:[0,4,7,10],tn:'Triade maggiore',sn:'7'}};
@@ -435,9 +436,9 @@ function controls(){
   $('seq').value!==st.seq&&document.activeElement!==$('seq')&&($('seq').value=st.seq);
   $('pre').innerHTML='<option value="">Scegli…</option>'+PRE.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
   const c0=st.seq.split(/[\s|,]+/).map(parseChord).find(c=>c&&!c.err&&bookType(c)),b0=c0&&bookType(c0);
-  $('shL').textContent=c0?`Posizione del libro di partenza (su ${chordName(c0)})`:'Posizione del libro di partenza';
-  $('shp').innerHTML=[1,2,3,4,5].map(k=>{let t='';if(c0){const m=insts(b0.t,k-1,c0.root),x=m.find(x=>x.lo>=1)||m[0];if(x)t=` <small style="opacity:.8;font-weight:400">${x.lo}–${x.hi}</small>`}
-    return`<button type="button" style="--c:${PC[k-1]}" data-v="${k}" aria-pressed="${st.bp===k}" aria-label="Posizione ${k}">${k}${t}</button>`}).join('');
+  $('shL').textContent=c0?`Forma CAGED di partenza (su ${chordName(c0)})`:'Forma CAGED di partenza';
+  $('shp').innerHTML=[5,1,2,3,4].map(k=>{let t='';if(c0){const m=insts(b0.t,k-1,c0.root),x=m.find(x=>x.lo>=1)||m[0];if(x)t=` <small style="opacity:.8;font-weight:400">${x.lo}–${x.hi}</small>`}
+    return`<button type="button" style="--c:${PC[k-1]}" data-v="${k}" aria-pressed="${st.bp===k}" aria-label="Forma ${CGL[k-1]}">${CGL[k-1]}${t}</button>`}).join('');
   $('shp').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.bp=+b.dataset.v;save();render()};
   seg('vl',[['off','No'],['on','Comuni e spostate']],'vl');
   seg('ar',[['no','Nessuna'],['bk','Da dove vengono'],['fw','Dove andranno']],'ar');$('arG').hidden=st.vl!=='on';
@@ -471,8 +472,8 @@ function draw(){
     if(st.vl==='on'&&r.prev&&ks.includes('sev')){const A=st.ar==='fw'?r.k.sev.fw:r.k.sev.bk,hd=st.ar==='fw'?(r===OKr[OKr.length-1]?'verso il primo accordo:':'verso '+chordName(r.next.c)+':'):(r===OKr[0]?'dall\'ultimo accordo:':'da '+chordName(r.prev.c)+':');
       vl=`<div class="cvl"><div style="color:#cbb9a8">${hd}</div>${A.vmap.map(v=>v.d===0?`<div class="c">${v.from} <small>${v.fd}</small> = ${v.to} <small>${v.td}</small></div>`:`<div class="m">${v.from} <small>${v.fd}</small> → ${v.to} <small>${v.td}</small> ${semi(v.d)}</div>`).join('')}</div>`}
     h+=`<div class="crow"><div class="clab"><div class="csym">${chordName(c)}</div>
-      <div class="cpos"><span style="color:#f6efe7;font-weight:600"><i class="pdot" style="background:${PC[r.p]}"></i>Posizione ${r.p+1}</span> · tasti ${r.lo}–${r.hi}</div>
-      <div class="cpos">${rootName(c)} ${SC[c.sc].n.toLowerCase()}</div>${r.note?`<div class="cnote">${r.note}</div>`:''}${vl}</div>
+      <div class="cpos"><span style="color:#f6efe7;font-weight:600"><i class="pdot" style="background:${PC[r.p]}"></i>Forma ${CGL[r.p]}</span> · tasti ${r.lo}–${r.hi}</div>
+      <div class="cpos">${rootName(c)} ${SC[c.sc].n.toLowerCase()} · pos. ${r.p+1} del libro</div>${r.note?`<div class="cnote">${r.note}</div>`:''}${vl}</div>
       <div class="cnecks">${ks.map(k=>`<div class="cell"><svg data-i="${i}" data-k="${k}" role="img"></svg></div>`).join('')}</div></div>`});
   out.innerHTML=h;
   out.querySelectorAll('svg[data-k]').forEach(svg=>{const r=rows[+svg.dataset.i],k=svg.dataset.k,A=r.k[k],c=r.c,qq=BT[r.bt];
