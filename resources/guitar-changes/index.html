@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Scale sui cambi d'accordo</title>
-<meta name="claude:search" content="Interactive guitar tool: type a chord progression and a starting fret position; for every chord it shows the chord scale, the triad and the seventh arpeggio on fretboards stacked one per chord, staying as close as possible to the starting position. A toggle highlights common tones with the previous chord and the voices that move, with arrows showing where they go (guide tones, voice leading). Italian-language jazz improvisation practice tool.">
+<meta name="claude:search" content="Interactive guitar tool: type a chord progression and a starting CAGED shape; for every chord it shows the chord scale, the triad and the seventh arpeggio on fretboards stacked one per chord, staying as close as possible to the starting position. A toggle highlights common tones with the previous chord and the voices that move, with arrows showing where they go (guide tones, voice leading). Italian-language jazz improvisation practice tool.">
 <link rel="stylesheet" href="fonts.css">
 <link rel="manifest" href="/resources/guitar-changes/manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="/resources/guitar-changes/apple-touch-icon.png">
@@ -81,14 +81,14 @@ main h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
 <body>
 <header class="band"><div class="wrap">
 <h1>Scale sui cambi d'accordo</h1>
-<p>Scrivi una sequenza di accordi e scegli una posizione: per ogni accordo vedi scala, triade e arpeggio di settima nella stessa zona del manico. Attiva «Voci» per vedere le note in comune con l'accordo prima e quelle che si spostano.</p>
+<p>Scrivi una sequenza di accordi e scegli la forma CAGED di partenza: per ogni accordo vedi scala, triade e arpeggio di settima nella stessa zona del manico. Attiva «Voci» per vedere le note in comune con l'accordo prima e quelle che si spostano.</p>
 </div></header>
 
 <section class="ctrl band"><div class="wrap">
 <div class="rows">
 <div class="grp keep"><span>Accordi (separati da spazi o |)</span><input type="text" id="seq" spellcheck="false" autocomplete="off" aria-label="Sequenza di accordi"></div>
 <div class="grp"><span>Esempi</span><select id="pre"></select></div>
-<div class="grp keep"><span>Posizione di partenza</span><select id="pos"></select></div>
+<div class="grp keep"><span id="shL">Forma CAGED di partenza</span><div class="seg" id="shp"></div></div>
 <div class="grp"><span>Spostamento</span><div class="seg" id="mv"></div></div>
 <div class="grp keep"><span>Voci</span><div class="seg" id="vl"></div></div>
 <div class="grp keep" id="arG"><span>Frecce</span><div class="seg" id="ar"></div></div>
@@ -110,7 +110,7 @@ main h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
 <section>
 <h2>Come funziona</h2>
 <ul>
-<li><b>Posizione</b>: il numero romano è il tasto dell'indice. Ogni accordo usa la «scatola» di quattro tasti da lì (evidenziata sul manico), più un'estensione di un tasto con l'indice o il mignolo dove serve.</li>
+<li><b>Forma di partenza</b>: scegli la forma CAGED del <b>primo</b> accordo (C, A, G, E o D). La mano resta in quella zona: ogni accordo usa la stessa «scatola» di quattro tasti (evidenziata sul manico), più un'estensione di un tasto con l'indice o il mignolo dove serve. Sotto ogni accordo vedi in che forma CAGED cade quell'accordo in quella zona: è il modo per collegare le forme tra loro.</li>
 <li><b>Spostamento</b>: con «Fisso» la mano non si muove mai. Con «±1» o «±2» un accordo può spostarsi di un tasto o due se così evita molte estensioni; la posizione resta comunque il più vicina possibile a quella di partenza.</li>
 <li><b>Scala</b>: scelta dal tipo di accordo (maj7 → ionica, m7 → dorica, 7 → misolidia, m7♭5 → locria, 7♭9 → frigia dominante, 7alt → alterata, dim7 → diminuita…). Puoi cambiarla per ogni accordo dal menu sotto il nome.</li>
 <li><b>Accordi senza settima</b> (C, Am): la colonna «Settima» mostra la settima naturale della scala (Cmaj7, Am7).</li>
@@ -174,18 +174,18 @@ const Q={
  hdim:{tri:[0,3,6],sev:[0,3,6,10],sc:'loc',tn:'Triade diminuita',sn:'m7♭5'},
  dim7:{tri:[0,3,6],sev:[0,3,6,9],sc:'wh',tn:'Triade diminuita',sn:'dim7'}};
 const PRE=[
- ['ii–V–I in Do','Dm7 G7 Cmaj7',5],
- ['ii–V–i minore in La','Bm7b5 E7b9 Am6',5],
- ['I–vi–ii–V in Fa','Fmaj7 D7 Gm7 C7',5],
- ['Bossa: I–II7–ii–♭II7 in Fa','Fmaj7 G7#11 Gm7 Gb7#11',5],
- ['Ciclo di quarte (Si♭ → Sol minore)','Cm7 F7 Bbmaj7 Ebmaj7 Am7b5 D7b9 Gm6',3],
- ['Blues jazz in Fa','F7 Bb7 F7 Cm7 F7 Bb7 Bdim7 F7 Am7 D7 Gm7 C7',8],
- ['Modale: Dorica a mezzo tono','Dm7 Dm7 Ebm7 Dm7',5],
- ['ii–V che scendono','Em7 A7 Ebm7 Ab7 Dm7 G7 Cmaj7',7]];
+ ['ii–V–I in Do','Dm7 G7 Cmaj7','A'],
+ ['ii–V–i minore in La','Bm7b5 E7b9 Am6','G'],
+ ['I–vi–ii–V in Fa','Fmaj7 D7 Gm7 C7','C'],
+ ['Bossa: I–II7–ii–♭II7 in Fa','Fmaj7 G7#11 Gm7 Gb7#11','C'],
+ ['Ciclo di quarte (Si♭ → Sol minore)','Cm7 F7 Bbmaj7 Ebmaj7 Am7b5 D7b9 Gm6','A'],
+ ['Blues jazz in Fa','F7 Bb7 F7 Cm7 F7 Bb7 Bdim7 F7 Am7 D7 Gm7 C7','A'],
+ ['Modale: Dorica a mezzo tono','Dm7 Dm7 Ebm7 Dm7','A'],
+ ['ii–V che scendono','Em7 A7 Ebm7 Ab7 Dm7 G7 Cmaj7','A']];
 const KN={scale:'Scala',tri:'Triade',sev:'Settima'};
 const COL={scale:'#3a6ea5',tri:'#8e5aa8',sev:'#d1495b'};
 
-let st={seq:'Dm7 G7 Cmaj7',pos:5,mv:1,vl:'on',ar:'bk',cols:['scale','tri','sev'],lab:'deg',nm:'en',ov:{}};
+let st={seq:'Dm7 G7 Cmaj7',pos:5,shape:'A',mv:1,vl:'on',ar:'bk',cols:['scale','tri','sev'],lab:'deg',nm:'en',ov:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem('cambiAcc')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('cambiAcc',JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -261,6 +261,13 @@ function match(prev,cur){ // prev, cur: array di pc. ritorna Map pc->{to,d}
   return M;
 }
 
+// ---------- forme CAGED ----------
+// corda della fondamentale e scarto della scatola (tasto dell'indice) rispetto alla fondamentale
+const CG={C:{s:1,o:-2},A:{s:1,o:0},G:{s:0,o:-3},E:{s:0,o:0},D:{s:2,o:0}};
+const shapeWs=(root,sh)=>{const b=mod(root-OPEN[CG[sh].s])+CG[sh].o,r=[];for(let k=-2;k<=2;k++)r.push(b+12*k);return r};
+const shapeStart=(root,sh)=>shapeWs(root,sh).filter(w=>w>=1&&w+4<=NF)[0];
+const shapeAt=(root,w)=>{const ds=[...'CAGED'].map(sh=>[sh,Math.min(...shapeWs(root,sh).map(x=>Math.abs(x-w)))]),m=Math.min(...ds.map(x=>x[1]));return ds.filter(x=>x[1]===m).map(x=>x[0]).join('/')};
+
 // ---------- calcolo ----------
 let rows=[];
 function compute(){
@@ -269,6 +276,7 @@ function compute(){
   toks.forEach(t=>{const c=parseChord(t);if(!c)return;if(c.err)bad.push(c.err);else chords.push(c)});
   $('msg').textContent=bad.length?`Non riconosco: ${bad.join(', ')}`:'';
   $('seq').classList.toggle('err',!!bad.length);
+  if(chords.length)st.pos=shapeStart(chords[0].root,st.shape);
   let wp=st.pos;rows=[];
   chords.forEach((c,i)=>{
     const ovk=i+':'+c.tok;if(st.ov[ovk]&&SC[st.ov[ovk]])c.sc=st.ov[ovk];
@@ -277,7 +285,7 @@ function compute(){
     const sets={scale:abs(sc.iv),tri:abs(qq.tri),sev:abs(qq.sev)};
     const uni=new Set([...sets.scale,...sets.tri,...sets.sev]);
     let best=null;
-    for(let w=st.pos-st.mv;w<=st.pos+st.mv;w++){if(w<1||w+4>NF)continue;
+    const mv=i?st.mv:0;for(let w=st.pos-mv;w<=st.pos+mv;w++){if(w<1||w+4>NF)continue;
       const fg=finger(uni,w),cost=fg.str+1.5*Math.abs(w-st.pos)+0.5*Math.abs(w-wp);
       if(!best||cost<best.cost-1e-9)best={w,fg,cost}}
     wp=best.w;
@@ -329,7 +337,7 @@ function board(svg,cfg){
   for(let f=Math.max(f0+1,1);f<=f1;f++){const xm=(X(f-1)+X(f))/2,fr=s=>occ.has(s+'_'+f);
     if(DOTS.includes(f)&&!fr(2)&&!fr(3))o+=`<circle cx="${xm}" cy="${top+2.5*sp}" r="4.5" fill="#d9c9b0" opacity=".5"/>`;
     if(f===12){if(!fr(3)&&!fr(4))o+=`<circle cx="${xm}" cy="${top+1.5*sp}" r="4.5" fill="#d9c9b0" opacity=".5"/>`;if(!fr(1)&&!fr(2))o+=`<circle cx="${xm}" cy="${top+3.5*sp}" r="4.5" fill="#d9c9b0" opacity=".5"/>`}
-    o+=`<text x="${xm}" y="${ny}" text-anchor="middle" font-size="12" fill="${f===w?'#ffb35c':'#a8978a'}" font-weight="${f===w?700:400}" font-family="Inter">${f===w?ROM[f]||f:f}</text>`}
+    o+=`<text x="${xm}" y="${ny}" text-anchor="middle" font-size="12" fill="${f===w?'#ffb35c':'#a8978a'}" font-weight="${f===w?700:400}" font-family="Inter">${f}</text>`}
   for(let f=f0;f<=f1;f++)o+=`<line x1="${X(f)}" x2="${X(f)}" y1="${top-11}" y2="${top+5*sp+11}" stroke="${f===0?'#efe6d8':'#b8b0a6'}" stroke-width="${f===0?6:2}"/>`;
   for(let s=0;s<6;s++){o+=`<line x1="${x0-open}" x2="${x1}" y1="${Y(s)}" y2="${Y(s)}" stroke="#e2d6c4" stroke-width="${2.5-s*0.3}" opacity=".9"/>`;
     o+=`<text x="10" y="${Y(s)+4.5}" text-anchor="middle" font-size="12" fill="#cbb9a8" font-weight="600">${S[s]}</text>`}
@@ -371,7 +379,10 @@ function seg(id,opts,key,multi){
 function controls(){
   $('seq').value!==st.seq&&document.activeElement!==$('seq')&&($('seq').value=st.seq);
   $('pre').innerHTML='<option value="">Scegli…</option>'+PRE.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
-  $('pos').innerHTML=Array.from({length:15},(_,i)=>i+1).map(f=>`<option value="${f}"${f===st.pos?' selected':''}>${ROM[f]} · tasti ${f}–${f+3}</option>`).join('');
+  const c0=st.seq.split(/[\s|,]+/).map(parseChord).find(c=>c&&!c.err);
+  $('shL').textContent=c0?`Forma CAGED di partenza (su ${chordName(c0)})`:'Forma CAGED di partenza';
+  $('shp').innerHTML=[...'CAGED'].map(k=>{const w=c0?shapeStart(c0.root,k):0;return`<button type="button" data-v="${k}" aria-pressed="${st.shape===k}" title="${c0?`Tasti ${w}–${w+3}`:''}">${k}${c0?` <small style="opacity:.7;font-weight:400">${w}–${w+3}</small>`:''}</button>`}).join('');
+  $('shp').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.shape=b.dataset.v;save();render()};
   seg('mv',[[0,'Fisso'],[1,'±1'],[2,'±2']],'mv');
   seg('vl',[['off','No'],['on','Comuni e spostate']],'vl');
   seg('ar',[['no','Nessuna'],['bk','Da dove vengono'],['fw','Dove andranno']],'ar');$('arG').hidden=st.vl!=='on';
@@ -385,8 +396,7 @@ function controls(){
 }
 let tq=null;
 $('seq').addEventListener('input',e=>{clearTimeout(tq);tq=setTimeout(()=>{st.seq=e.target.value;st.ov={};save();render()},250)});
-$('pre').onchange=e=>{const p=PRE[+e.target.value];if(!p)return;st.seq=p[1];st.pos=p[2];st.ov={};$('seq').value=st.seq;save();render()};
-$('pos').onchange=e=>{st.pos=+e.target.value;save();render()};
+$('pre').onchange=e=>{const p=PRE[+e.target.value];if(!p)return;st.seq=p[1];st.shape=p[2];st.ov={};$('seq').value=st.seq;save();render()};
 
 function render(){controls();compute();draw()}
 function draw(){
@@ -400,13 +410,13 @@ function draw(){
   const sp=Math.max(13,Math.min(38,(cellW-fix)/span*K)),bw=Math.min(cellW,Math.round(fix+span*sp/K));
   let h=narrow?'':`<div class="colh"><span></span>${ks.map(k=>`<span>${KN[k]==='Settima'?'Arpeggio di settima':KN[k]==='Triade'?'Triade (arpeggio)':'Scala'}</span>`).join('')}</div>`;
   const opts=c=>Object.entries(SC).map(([k,v])=>`<option value="${k}"${k===c.sc?' selected':''}>${rootName(c)} ${v.n.toLowerCase()}</option>`).join('');
-  rows.forEach((r,i)=>{const c=r.c,sh=r.w-st.pos;
+  rows.forEach((r,i)=>{const c=r.c,sh=i?r.w-rows[i-1].w:r.w-st.pos;
     let vl='';
     if(st.vl==='on'&&r.prev&&ks.includes('sev')){const A=st.ar==='fw'?r.k.sev.fw:r.k.sev.bk,hd=st.ar==='fw'?(i===rows.length-1?'verso il primo accordo:':'verso '+chordName(r.next.c)+':'):(i===0?'dall\'ultimo accordo:':'da '+chordName(r.prev.c)+':');
       vl=`<div class="cvl"><div style="color:#cbb9a8">${hd}</div>${A.vmap.map(v=>v.d===0?`<div class="c">${v.from} <small>${v.fd}</small> = ${v.to} <small>${v.td}</small></div>`:`<div class="m">${v.from} <small>${v.fd}</small> → ${v.to} <small>${v.td}</small> ${semi(v.d)}</div>`).join('')}</div>`}
     h+=`<div class="crow"><div class="clab"><div class="csym">${chordName(c)}</div>
       <select data-i="${i}" data-t="${c.tok}" aria-label="Scala per ${chordName(c)}">${opts(c)}</select>
-      <div class="cpos">Pos. ${ROM[r.w]} · tasti ${r.w}–${r.w+3}${sh?` <b>${sh>0?'↑':'↓'}${Math.abs(sh)} tast${Math.abs(sh)>1?'i':'o'}</b>`:''}</div>${vl}</div>
+      <div class="cpos"><span style="color:#f6efe7;font-weight:600">Forma ${shapeAt(c.root,r.w)}</span> · tasti ${r.w}–${r.w+3}${sh?` <b>${sh>0?'↑':'↓'}${Math.abs(sh)} tast${Math.abs(sh)>1?'i':'o'}</b>`:''}</div>${vl}</div>
       <div class="cnecks">${ks.map(k=>`<div class="cell"><svg data-i="${i}" data-k="${k}" role="img"></svg></div>`).join('')}</div></div>`});
   out.innerHTML=h;
   out.querySelectorAll('.clab select').forEach(s=>s.onchange=e=>{st.ov[e.target.dataset.i+':'+e.target.dataset.t]=e.target.value;save();render()});
