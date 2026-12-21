@@ -69,6 +69,22 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #fx button{background:#3d2a20e6;color:#f6efe7;padding:0 14px;min-height:34px;font-size:14px;border-radius:8px}
 body.focus header,body.focus main,body.focus .colh{display:none}body.focus{background:var(--band);min-height:100vh}
 body.focus #fx{display:flex}
+.playb{background:var(--acc)!important;color:#fff!important;font-weight:700;padding:0 18px!important}
+input[type=range]{accent-color:var(--acc);width:170px;height:42px}
+#bpmv{color:#f6efe7;font-variant-numeric:tabular-nums}
+label.tg{display:flex;align-items:center;gap:8px;color:#f6efe7;min-height:42px;cursor:pointer;align-self:flex-end}
+label.tg input{width:20px;height:20px;accent-color:var(--acc)}
+body.focus .ctrl label.tg:not(.keep){display:none}
+body.focus .ctrl input[type=range]{height:34px;width:130px}
+#pb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;gap:14px;background:#1d130ef2;color:#f6efe7;border:1px solid #ffffff26;border-radius:14px;padding:8px 10px 8px 16px;box-shadow:0 8px 24px #0008}
+#pb[hidden]{display:none}
+#pbc{font-family:Archivo,Inter,sans-serif;font-size:22px;min-width:3.2em}
+#pbd i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ffffff30;margin:0 3px;vertical-align:-1px}
+#pbd i.on{background:var(--acc)}#pbd i.on.one{background:#ffb35c}
+#pbn{font-size:13px;color:#cbb9a8}
+#pbs{background:#3d2a20;color:#f6efe7;padding:0 14px;min-height:38px}
+.crow{padding-left:8px;padding-right:4px}body.playing .board{padding-bottom:75vh}
+.crow.now{background:linear-gradient(90deg,#e4572e22,#e4572e08 40%,transparent);box-shadow:inset 4px 0 0 var(--acc);border-radius:10px}
 body.focus .ctrl .grp:not(.keep),body.focus .msg{display:none}
 body.focus .ctrl{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:8px}
 body.focus .ctrl .grp{flex-direction:row;align-items:center;gap:6px}
@@ -99,6 +115,10 @@ main h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
 <div class="grp"><span>Mostra</span><div class="seg" id="cols"></div></div>
 <div class="grp keep"><span>Etichette</span><div class="seg" id="lab"></div></div>
 <div class="grp"><span>Nomi</span><div class="seg" id="nm"></div></div>
+<div class="grp keep"><span>Scorrimento</span><div class="seg"><button type="button" id="play" class="playb">▶ Scorri</button></div></div>
+<div class="grp keep"><span>Tempo <b id="bpmv"></b> bpm</span><input type="range" id="bpm" min="40" max="240" step="1" aria-label="Tempo in bpm"></div>
+<div class="grp keep"><span>Battiti per accordo</span><div class="seg" id="bpc"></div></div>
+<label class="tg keep"><input type="checkbox" id="met"> Metronomo</label>
 <div class="grp"><span>&nbsp;</span><button type="button" id="fs" style="background:#3d2a20;color:#f6efe7;padding:0 12px">⛶ Solo manici</button></div>
 </div>
 <div class="msg" id="msg"></div>
@@ -107,6 +127,7 @@ main h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
 
 <section class="board band"><div class="wrap" id="out"></div>
 <div id="fx"><button id="fxx" aria-label="Esci da schermo intero">✕ Esci</button></div>
+<div id="pb" hidden><b id="pbc">–</b><span id="pbd"></span><span id="pbn"></span><button type="button" id="pbs">■ Stop</button></div>
 </section>
 
 <main class="band" style="background:var(--bg)"><div class="wrap">
@@ -128,7 +149,8 @@ main h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
 <li>Improvvisa sull'arpeggio di settima e, ad ogni cambio, atterra sulla nota più vicina dell'accordo nuovo (la freccia arancione ti dice quale).</li>
 <li><b>Frecce</b>: «Da dove vengono» mostra dov'era ogni voce nell'accordo prima; «Dove andranno» mostra dove va ogni nota nell'accordo dopo, così sai in anticipo dove atterrare. «Nessuna» lascia solo i colori.</li>
 <li>Poi passa alla scala: le note verdi restano uguali, quindi le frasi possono attraversare il cambio. Le arancioni sono le note da «aggiornare».</li>
-<li>Cambia solo la posizione e ripeti: in cinque posizioni hai coperto tutto il manico.</li>
+<li><b>▶ Scorri</b> fa scorrere i manici a tempo: imposta i bpm e quanti battiti dura ogni accordo (4 = una battuta in 4/4). L'accordo corrente sale in cima ed è evidenziato; in basso vedi il battito e l'accordo dopo. Anche la barra spaziatrice avvia e ferma.</li>
+<li>Cambia solo la forma di partenza e ripeti: con le cinque forme hai coperto tutto il manico.</li>
 </ul>
 </section>
 </div>
@@ -188,7 +210,7 @@ const PRE=[
 const KN={scale:'Scala',tri:'Triade',sev:'Settima'};
 const COL={scale:'#3a6ea5',tri:'#8e5aa8',sev:'#d1495b'};
 
-let st={seq:'Dm7 G7 Cmaj7',bp:1,vl:'on',ar:'bk',cols:['scale','tri','sev'],lab:'deg',nm:'en',ov:{}};
+let st={seq:'Dm7 G7 Cmaj7',bp:1,bpm:80,bpc:4,met:true,vl:'on',ar:'bk',cols:['scale','tri','sev'],lab:'deg',nm:'en',ov:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem('cambiAcc')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('cambiAcc',JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -445,6 +467,8 @@ function controls(){
   seg('cols',Object.entries(KN),'cols',true);
   seg('lab',[['deg','Gradi'],['note','Note'],['fin','Dita'],['none','Vuote']],'lab');
   seg('nm',[['en','C D E'],['it','Do Re Mi']],'nm');
+  seg('bpc',[[1,'1'],[2,'2'],[4,'4'],[8,'8']],'bpc');
+  $('bpm').value=st.bpm;$('bpmv').textContent=st.bpm;$('met').checked=st.met;
   const fw=st.ar==='fw';
   $('leg').innerHTML=st.vl==='on'?(fw?`<span><i style="background:var(--com)"></i>Resta nell'accordo dopo</span><span><i style="background:var(--mov)"></i>Si sposta</span>${st.ar!=='no'?`<span><i style="border:1.6px dashed #ffb35c;width:12px;height:12px"></i>Dove andrà nell'accordo dopo (freccia)</span>`:''}<span>Bordo bianco = fondamentale · l'ultimo accordo va verso il primo (giro)</span>`
       :`<span><i style="background:var(--com)"></i>In comune con l'accordo prima</span><span><i style="background:var(--mov)"></i>Nota nuova</span>${st.ar==='bk'?`<span><i style="border:1.6px dashed #ffb35c;width:12px;height:12px"></i>Dov'era la voce che si sposta → freccia verso dove va</span>`:''}<span>Bordo bianco = fondamentale · il primo accordo si confronta con l'ultimo (giro)</span>`)
@@ -454,7 +478,7 @@ let tq=null;
 $('seq').addEventListener('input',e=>{clearTimeout(tq);tq=setTimeout(()=>{st.seq=e.target.value;save();render()},250)});
 $('pre').onchange=e=>{const p=PRE[+e.target.value];if(!p)return;st.seq=p[1];st.bp=p[2];$('seq').value=st.seq;save();render()};
 
-function render(){controls();compute();draw()}
+function render(){controls();compute();draw();if(pl&&pl.cur>=0)markRow(pl.cur)}
 function draw(){
   const out=$('out'),ks=st.cols,N=ks.length,W=out.clientWidth||1200;
   const narrow=W<820,LAB=narrow?0:170;
@@ -467,11 +491,11 @@ function draw(){
   const sp=Math.max(13,Math.min(38,(cellW-fix)/span*K)),bw=Math.min(cellW,Math.round(fix+span*sp/K));
   let h=narrow?'':`<div class="colh"><span></span>${ks.map(k=>`<span>${KN[k]==='Settima'?'Arpeggio di settima':KN[k]==='Triade'?'Triade (arpeggio)':'Scala'}</span>`).join('')}</div>`;
   rows.forEach((r,i)=>{const c=r.c;
-    if(r.none){h+=`<div class="crow"><div class="clab"><div class="csym">${chordName(c)}</div></div><div class="cnone">Il libro non ha forme per questo tipo di accordo: qui non mostro niente, per non inventare diteggiature. Le voci saltano questo accordo.</div></div>`;return}
+    if(r.none){h+=`<div class="crow" data-ri="${i}"><div class="clab"><div class="csym">${chordName(c)}</div></div><div class="cnone">Il libro non ha forme per questo tipo di accordo: qui non mostro niente, per non inventare diteggiature. Le voci saltano questo accordo.</div></div>`;return}
     let vl='';
     if(st.vl==='on'&&r.prev&&ks.includes('sev')){const A=st.ar==='fw'?r.k.sev.fw:r.k.sev.bk,hd=st.ar==='fw'?(r===OKr[OKr.length-1]?'verso il primo accordo:':'verso '+chordName(r.next.c)+':'):(r===OKr[0]?'dall\'ultimo accordo:':'da '+chordName(r.prev.c)+':');
       vl=`<div class="cvl"><div style="color:#cbb9a8">${hd}</div>${A.vmap.map(v=>v.d===0?`<div class="c">${v.from} <small>${v.fd}</small> = ${v.to} <small>${v.td}</small></div>`:`<div class="m">${v.from} <small>${v.fd}</small> → ${v.to} <small>${v.td}</small> ${semi(v.d)}</div>`).join('')}</div>`}
-    h+=`<div class="crow"><div class="clab"><div class="csym">${chordName(c)}</div>
+    h+=`<div class="crow" data-ri="${i}"><div class="clab"><div class="csym">${chordName(c)}</div>
       <div class="cpos"><span style="color:#f6efe7;font-weight:600"><i class="pdot" style="background:${PC[r.p]}"></i>Forma ${CGL[r.p]}</span> · tasti ${r.lo}–${r.hi}</div>
       <div class="cpos">${rootName(c)} ${SC[c.sc].n.toLowerCase()} · pos. ${r.p+1} del libro</div>${r.note?`<div class="cnote">${r.note}</div>`:''}${vl}</div>
       <div class="cnecks">${ks.map(k=>`<div class="cell"><svg data-i="${i}" data-k="${k}" role="img"></svg></div>`).join('')}</div></div>`});
@@ -483,12 +507,50 @@ function draw(){
     svg.setAttribute('aria-label',label);
     board(svg,{notes:voice?A.notes.map((n,j)=>({...n,st:V.st[j]})):A.notes,f0,f1,width:bw,sp,label,sub,lo:r.lo,hi:r.hi,col:COL[k],voice,ghosts:voice&&st.ar!=='no'?V.ghosts:null})});
 }
+// ---------- scorrimento a tempo ----------
+let ac=null,pl=null;
+function click(t,acc){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=acc?1600:1100;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(acc?0.5:0.28,t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.06)}
+const rowEl=i=>$('out').querySelector(`.crow[data-ri="${i}"]`);
+let anim=null;
+function scrollToRow(i,ms){const el=rowEl(i);if(!el)return;const to=Math.max(0,el.getBoundingClientRect().top+scrollY-8),from=scrollY;
+  cancelAnimationFrame(anim);if(ms<=0||matchMedia('(prefers-reduced-motion: reduce)').matches){scrollTo(0,to);return}
+  const t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;scrollTo(0,from+(to-from)*e);if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+function markRow(i){$('out').querySelectorAll('.crow.now').forEach(e=>e.classList.remove('now'));const el=rowEl(i);el&&el.classList.add('now')}
+function showBeat(ev){
+  const r=rows[ev.i];if(!r)return;$('pbc').textContent=chordName(r.c);
+  $('pbd').innerHTML=Array.from({length:st.bpc},(_,j)=>`<i class="${j<=ev.b?'on':''}${j===0&&ev.b===0?' one':''}"></i>`).join('');
+  const nx=rows[(ev.i+1)%rows.length];$('pbn').textContent=rows.length>1?'poi '+chordName(nx.c):'';
+}
+function sched(){
+  if(!pl)return;const L=rows.length;if(!L)return stopP();
+  while(pl.t<ac.currentTime+0.12){pl.i%=L;
+    if(st.met)click(pl.t,pl.b===0);pl.q.push({t:pl.t,i:pl.i,b:pl.b});
+    pl.b++;if(pl.b>=st.bpc){pl.b=0;pl.i=(pl.i+1)%L}pl.t+=60/st.bpm}
+}
+function tick(){
+  if(!pl)return;const now=ac.currentTime;
+  while(pl.q.length&&pl.q[0].t<=now){const ev=pl.q.shift();showBeat(ev);
+    if(ev.b===0&&ev.i!==pl.cur){pl.cur=ev.i;markRow(ev.i);scrollToRow(ev.i,Math.min(700,60000/st.bpm*0.6))}}
+  pl.raf=requestAnimationFrame(tick);
+}
+function startP(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
+  if(!ac||!rows.length)return;
+  pl={i:0,b:0,t:ac.currentTime+0.15,q:[],cur:-1};$('pb').hidden=false;document.body.classList.add('playing');$('play').textContent='■ Ferma';
+  pl.cur=0;markRow(0);scrollToRow(0,400);sched();pl.timer=setInterval(sched,25);pl.raf=requestAnimationFrame(tick);
+}
+function stopP(){if(!pl)return;clearInterval(pl.timer);cancelAnimationFrame(pl.raf);pl=null;$('pb').hidden=true;document.body.classList.remove('playing');$('play').textContent='▶ Scorri';markRow(-1)}
+$('play').onclick=()=>pl?stopP():startP();$('pbs').onclick=stopP;
+$('bpm').oninput=e=>{st.bpm=+e.target.value;$('bpmv').textContent=st.bpm;save()};
+$('met').onchange=e=>{st.met=e.target.checked;save()};
+document.addEventListener('keydown',e=>{if(e.key===' '&&!e.target.closest('input,select,button')){e.preventDefault();$('play').click()}});
+
 function focusOn(){document.body.classList.add('focus');try{const el=document.documentElement,r=el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen&&el.webkitRequestFullscreen();r&&r.catch&&r.catch(()=>{})}catch(e){}draw()}
 function focusOff(){if(!document.body.classList.contains('focus'))return;document.body.classList.remove('focus');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}draw()}
 $('fs').onclick=focusOn;$('fxx').onclick=focusOff;
 let wasFs=false;document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)wasFs=true;else if(wasFs){wasFs=false;focusOff()}draw()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')focusOff()});
-let rz=null;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,120)});
+let rz=null;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{draw();if(pl&&pl.cur>=0)markRow(pl.cur)},120)});
 $('seq').value=st.seq;
 render();
 window.cambiAcc={parseChord,match,rows:()=>rows,st};
