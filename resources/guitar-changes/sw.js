@@ -1,5 +1,5 @@
 // Offline cache for Scale sui cambi d accordo. Bump VERSION when files change.
-const VERSION='resources-guitar-changes-v3';
+const VERSION='resources-guitar-changes-v4';
 const FILES=['./','index.html','fonts.css','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png','favicon-32.png',
  'fonts/Archivo-500.woff2','fonts/Archivo-700.woff2','fonts/Archivo-800.woff2',
  'fonts/Inter-400.woff2','fonts/Inter-500.woff2','fonts/Inter-600.woff2','fonts/Inter-700.woff2'];
