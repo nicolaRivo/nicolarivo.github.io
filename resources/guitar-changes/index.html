@@ -91,6 +91,7 @@ main h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
 <div class="grp keep"><span>Posizione di partenza</span><select id="pos"></select></div>
 <div class="grp"><span>Spostamento</span><div class="seg" id="mv"></div></div>
 <div class="grp keep"><span>Voci</span><div class="seg" id="vl"></div></div>
+<div class="grp keep" id="arG"><span>Frecce</span><div class="seg" id="ar"></div></div>
 <div class="grp"><span>Mostra</span><div class="seg" id="cols"></div></div>
 <div class="grp keep"><span>Etichette</span><div class="seg" id="lab"></div></div>
 <div class="grp"><span>Nomi</span><div class="seg" id="nm"></div></div>
@@ -121,6 +122,7 @@ main h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
 <ul>
 <li>Con <b>Voci</b> attive, nell'arpeggio di settima segui le <b>note guida</b>: la 3ª e la 7ª. In un ii–V–I la 7ª scende di mezzo tono sulla 3ª dell'accordo dopo, e la 3ª diventa la 7ª. Suona solo quelle due note sui cambi.</li>
 <li>Improvvisa sull'arpeggio di settima e, ad ogni cambio, atterra sulla nota più vicina dell'accordo nuovo (la freccia arancione ti dice quale).</li>
+<li><b>Frecce</b>: «Da dove vengono» mostra dov'era ogni voce nell'accordo prima; «Dove andranno» mostra dove va ogni nota nell'accordo dopo, così sai in anticipo dove atterrare. «Nessuna» lascia solo i colori.</li>
 <li>Poi passa alla scala: le note verdi restano uguali, quindi le frasi possono attraversare il cambio. Le arancioni sono le note da «aggiornare».</li>
 <li>Cambia solo la posizione e ripeti: in cinque posizioni hai coperto tutto il manico.</li>
 </ul>
@@ -183,7 +185,7 @@ const PRE=[
 const KN={scale:'Scala',tri:'Triade',sev:'Settima'};
 const COL={scale:'#3a6ea5',tri:'#8e5aa8',sev:'#d1495b'};
 
-let st={seq:'Dm7 G7 Cmaj7',pos:5,mv:1,vl:'on',cols:['scale','tri','sev'],lab:'deg',nm:'en',ov:{}};
+let st={seq:'Dm7 G7 Cmaj7',pos:5,mv:1,vl:'on',ar:'bk',cols:['scale','tri','sev'],lab:'deg',nm:'en',ov:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem('cambiAcc')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('cambiAcc',JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -286,21 +288,23 @@ function compute(){
       r.k[k]={pcs:sets[k],notes:best.fg.notes.filter(n=>set.has(n.pc)).map(n=>{const lb=labOf(n.pc,k);return{...n,root:n.pc===c.root,deg:lb,name:spell(c,n.pc,lb)}})}}
     rows.push(r);
   });
-  // voci: confronto con l'accordo precedente (il primo con l'ultimo, come in un giro)
-  rows.forEach((r,i)=>{
-    const p=i>0?rows[i-1]:(rows.length>1?rows[rows.length-1]:null);r.prev=p;
-    if(!p)return;
-    for(const k of ['scale','tri','sev']){const A=r.k[k],B=p.k[k];
-      const M=match(B.pcs,A.pcs),cs=new Set(A.pcs),ps=new Set(B.pcs);
-      const recv=new Set([...M.values()].filter(v=>v.d!==0).map(v=>v.to));
-      A.notes.forEach(n=>{n.st=ps.has(n.pc)?'c':'m'});
-      A.ghosts=[];
-      B.notes.forEach(o=>{if(cs.has(o.pc))return;const mm=M.get(o.pc);if(!mm)return;
-        const t=A.notes.find(n=>n.midi===o.midi+mm.d);if(!t)return;
-        A.ghosts.push({o,t,d:mm.d})});
-      A.vmap=B.pcs.map(pc=>{const mm=M.get(pc),on=B.notes.find(n=>n.pc===pc)||{},tn=A.notes.find(n=>n.pc===mm.to)||{};
-        return{from:on.name||'?',fd:on.deg||'',to:tn.name||'?',td:tn.deg||'',d:mm.d}});
-      A.nc=A.pcs.filter(x=>ps.has(x)).length;A.nm=A.pcs.length-A.nc;
+  // voci: confronto con l'accordo prima (bk) e con quello dopo (fw); il giro si chiude (primo <-> ultimo)
+  const L=rows.length;
+  rows.forEach((r,i)=>{r.prev=L>1?rows[(i-1+L)%L]:null;r.next=L>1?rows[(i+1)%L]:null});
+  rows.forEach(r=>{if(!r.prev)return;
+    for(const k of ['scale','tri','sev']){const A=r.k[k],P=r.prev.k[k],N=r.next.k[k];
+      // da dove vengono
+      {const M=match(P.pcs,A.pcs),cs=new Set(A.pcs),ps=new Set(P.pcs),gh=[];
+       P.notes.forEach(o=>{if(cs.has(o.pc))return;const mm=M.get(o.pc);if(!mm)return;const t=A.notes.find(n=>n.midi===o.midi+mm.d);if(t)gh.push({o,t,d:mm.d})});
+       A.bk={st:A.notes.map(n=>ps.has(n.pc)?'c':'m'),ghosts:gh,nc:A.pcs.filter(x=>ps.has(x)).length,
+         vmap:P.pcs.map(pc=>{const mm=M.get(pc),on=P.notes.find(n=>n.pc===pc)||{},tn=A.notes.find(n=>n.pc===mm.to)||{};return{from:on.name||'?',fd:on.deg||'',to:tn.name||'?',td:tn.deg||'',d:mm.d}})};
+       A.bk.nm=A.pcs.length-A.bk.nc}
+      // dove andranno
+      {const M=match(A.pcs,N.pcs),ns=new Set(N.pcs),gh=[];
+       A.notes.forEach(t=>{if(ns.has(t.pc))return;const mm=M.get(t.pc);if(!mm)return;const o=N.notes.find(x=>x.midi===t.midi+mm.d);if(o)gh.push({o,t,d:mm.d,fwd:1})});
+       A.fw={st:A.notes.map(n=>ns.has(n.pc)?'c':'m'),ghosts:gh,nc:A.pcs.filter(x=>ns.has(x)).length,
+         vmap:A.pcs.map(pc=>{const mm=M.get(pc),on=A.notes.find(n=>n.pc===pc)||{},tn=N.notes.find(n=>n.pc===mm.to)||{};return{from:on.name||'?',fd:on.deg||'',to:tn.name||'?',td:tn.deg||'',d:mm.d}})};
+       A.fw.nm=A.pcs.length-A.fw.nc}
     }
   });
 }
@@ -336,11 +340,12 @@ function board(svg,cfg){
   const txt=n=>st.lab==='deg'?n.deg:st.lab==='note'?n.name:st.lab==='fin'?String(n.fi):'';
   // note fantasma (posizione nell'accordo precedente) e frecce
   if(voice&&ghosts){
-    ghosts.forEach(({o:gn,t,d})=>{const gx=NX(gn.f),gy=Y(gn.s),tx=NX(t.f),ty=Y(t.s);
+    ghosts.forEach(({o:gn,t,d,fwd})=>{const gx=NX(gn.f),gy=Y(gn.s),tx=NX(t.f),ty=Y(t.s);
       o+=`<circle cx="${gx}" cy="${gy}" r="${R*0.86}" fill="#2a180f" stroke="#ffb35c" stroke-width="1.6" stroke-dasharray="3 2.5" opacity=".95"/>`;
       if(st.lab!=='none'&&st.lab!=='fin')o+=`<text x="${gx}" y="${gy+4}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="${fs*0.85}" fill="#ffcf99" opacity=".85">${st.lab==='note'?gn.name:gn.deg}</text>`;
       const dx=tx-gx,dy=ty-gy,L=Math.hypot(dx,dy);if(L<2*R+4)return;
-      const ux=dx/L,uy=dy/L,sx=gx+ux*R*0.9,sy=gy+uy*R*0.9,ex=tx-ux*(R+2),ey=ty-uy*(R+2),h=Math.min(8,L/4);
+      let ux=dx/L,uy=dy/L,sx=gx+ux*R*0.9,sy=gy+uy*R*0.9,ex=tx-ux*(R+2),ey=ty-uy*(R+2);const h=Math.min(8,L/4);
+      if(fwd){ux=-ux;uy=-uy;sx=tx+ux*(R+1);sy=ty+uy*(R+1);ex=gx-ux*R*0.95;ey=gy-uy*R*0.95}
       o+=`<line x1="${sx}" y1="${sy}" x2="${ex-ux*h*0.6}" y2="${ey-uy*h*0.6}" stroke="#ffb35c" stroke-width="2.4"/>`;
       o+=`<path d="M${ex},${ey} L${ex-ux*h-uy*h*0.6},${ey-uy*h+ux*h*0.6} L${ex-ux*h+uy*h*0.6},${ey-uy*h-ux*h*0.6} Z" fill="#ffb35c"/>`;
     });
@@ -369,10 +374,13 @@ function controls(){
   $('pos').innerHTML=Array.from({length:15},(_,i)=>i+1).map(f=>`<option value="${f}"${f===st.pos?' selected':''}>${ROM[f]} · tasti ${f}–${f+3}</option>`).join('');
   seg('mv',[[0,'Fisso'],[1,'±1'],[2,'±2']],'mv');
   seg('vl',[['off','No'],['on','Comuni e spostate']],'vl');
+  seg('ar',[['no','Nessuna'],['bk','Da dove vengono'],['fw','Dove andranno']],'ar');$('arG').hidden=st.vl!=='on';
   seg('cols',Object.entries(KN),'cols',true);
   seg('lab',[['deg','Gradi'],['note','Note'],['fin','Dita'],['none','Vuote']],'lab');
   seg('nm',[['en','C D E'],['it','Do Re Mi']],'nm');
-  $('leg').innerHTML=st.vl==='on'?`<span><i style="background:var(--com)"></i>In comune con l'accordo prima</span><span><i style="background:var(--mov)"></i>Nota nuova</span><span><i style="border:1.6px dashed #ffb35c;width:12px;height:12px"></i>Dov'era la voce che si sposta → freccia verso dove va</span><span>Bordo bianco = fondamentale · il primo accordo si confronta con l'ultimo (giro)</span>`
+  const fw=st.ar==='fw';
+  $('leg').innerHTML=st.vl==='on'?(fw?`<span><i style="background:var(--com)"></i>Resta nell'accordo dopo</span><span><i style="background:var(--mov)"></i>Si sposta</span>${st.ar!=='no'?`<span><i style="border:1.6px dashed #ffb35c;width:12px;height:12px"></i>Dove andrà nell'accordo dopo (freccia)</span>`:''}<span>Bordo bianco = fondamentale · l'ultimo accordo va verso il primo (giro)</span>`
+      :`<span><i style="background:var(--com)"></i>In comune con l'accordo prima</span><span><i style="background:var(--mov)"></i>Nota nuova</span>${st.ar==='bk'?`<span><i style="border:1.6px dashed #ffb35c;width:12px;height:12px"></i>Dov'era la voce che si sposta → freccia verso dove va</span>`:''}<span>Bordo bianco = fondamentale · il primo accordo si confronta con l'ultimo (giro)</span>`)
     :`<span><i style="background:${COL.scale}"></i>Scala</span><span><i style="background:${COL.tri}"></i>Triade</span><span><i style="background:${COL.sev}"></i>Arpeggio di settima</span><span>Pieno = fondamentale · zona chiara = posizione della mano</span>`;
 }
 let tq=null;
@@ -394,8 +402,8 @@ function draw(){
   const opts=c=>Object.entries(SC).map(([k,v])=>`<option value="${k}"${k===c.sc?' selected':''}>${rootName(c)} ${v.n.toLowerCase()}</option>`).join('');
   rows.forEach((r,i)=>{const c=r.c,sh=r.w-st.pos;
     let vl='';
-    if(st.vl==='on'&&r.prev&&ks.includes('sev')){const A=r.k.sev;
-      vl=`<div class="cvl">${i===0?'<div style="color:#cbb9a8">dall\'ultimo accordo:</div>':''}${A.vmap.map(v=>v.d===0?`<div class="c">${v.from} <small>${v.fd}</small> = ${v.to} <small>${v.td}</small></div>`:`<div class="m">${v.from} <small>${v.fd}</small> → ${v.to} <small>${v.td}</small> ${semi(v.d)}</div>`).join('')}</div>`}
+    if(st.vl==='on'&&r.prev&&ks.includes('sev')){const A=st.ar==='fw'?r.k.sev.fw:r.k.sev.bk,hd=st.ar==='fw'?(i===rows.length-1?'verso il primo accordo:':'verso '+chordName(r.next.c)+':'):(i===0?'dall\'ultimo accordo:':'da '+chordName(r.prev.c)+':');
+      vl=`<div class="cvl"><div style="color:#cbb9a8">${hd}</div>${A.vmap.map(v=>v.d===0?`<div class="c">${v.from} <small>${v.fd}</small> = ${v.to} <small>${v.td}</small></div>`:`<div class="m">${v.from} <small>${v.fd}</small> → ${v.to} <small>${v.td}</small> ${semi(v.d)}</div>`).join('')}</div>`}
     h+=`<div class="crow"><div class="clab"><div class="csym">${chordName(c)}</div>
       <select data-i="${i}" data-t="${c.tok}" aria-label="Scala per ${chordName(c)}">${opts(c)}</select>
       <div class="cpos">Pos. ${ROM[r.w]} · tasti ${r.w}–${r.w+3}${sh?` <b>${sh>0?'↑':'↓'}${Math.abs(sh)} tast${Math.abs(sh)>1?'i':'o'}</b>`:''}</div>${vl}</div>
@@ -404,10 +412,10 @@ function draw(){
   out.querySelectorAll('.clab select').forEach(s=>s.onchange=e=>{st.ov[e.target.dataset.i+':'+e.target.dataset.t]=e.target.value;save();render()});
   out.querySelectorAll('svg[data-k]').forEach(svg=>{const r=rows[+svg.dataset.i],k=svg.dataset.k,A=r.k[k],c=r.c,qq=Q[c.q];
     const label=k==='scale'?`${rootName(c)} ${SC[c.sc].n.toLowerCase()}`:k==='tri'?`${qq.tn} di ${rootName(c)}`:`Arpeggio ${rootName(c)}${qq.sn}`;
-    const voice=st.vl==='on'&&!!r.prev;
-    const sub=voice?`${A.nc} in comune · ${A.nm} nuov${A.nm===1?'a':'e'}`:'';
+    const voice=st.vl==='on'&&!!r.prev,fw=st.ar==='fw',V=voice?(fw?A.fw:A.bk):null;
+    const sub=voice?(fw?`${V.nc} rest${V.nc===1?'a':'ano'} · ${V.nm} si spost${V.nm===1?'a':'ano'}`:`${V.nc} in comune · ${V.nm} nuov${V.nm===1?'a':'e'}`):'';
     svg.setAttribute('aria-label',label);
-    board(svg,{notes:A.notes,f0,f1,width:bw,sp,label,sub,w:r.w,col:COL[k],voice,ghosts:A.ghosts})});
+    board(svg,{notes:voice?A.notes.map((n,j)=>({...n,st:V.st[j]})):A.notes,f0,f1,width:bw,sp,label,sub,w:r.w,col:COL[k],voice,ghosts:voice&&st.ar!=='no'?V.ghosts:null})});
 }
 function focusOn(){document.body.classList.add('focus');try{const el=document.documentElement,r=el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen&&el.webkitRequestFullscreen();r&&r.catch&&r.catch(()=>{})}catch(e){}draw()}
 function focusOff(){if(!document.body.classList.contains('focus'))return;document.body.classList.remove('focus');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}draw()}
