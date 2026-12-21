@@ -122,7 +122,7 @@ main h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
 <div class="grp keep"><span>Etichette</span><div class="seg" id="lab"></div></div>
 <div class="grp"><span>Nomi</span><div class="seg" id="nm"></div></div>
 <div class="grp keep"><span>Scorrimento</span><div class="seg"><button type="button" id="play" class="playb">▶ Scorri</button></div></div>
-<div class="grp keep"><span>Tempo <b id="bpmv"></b> bpm</span><input type="range" id="bpm" min="40" max="240" step="1" aria-label="Tempo in bpm"></div>
+<div class="grp keep"><span>Tempo <b id="bpmv"></b> bpm</span><input type="range" id="bpm" min="1" max="240" step="1" aria-label="Tempo in bpm"></div>
 <div class="grp keep"><span>Battiti per accordo</span><div class="seg" id="bpc"></div></div>
 <div class="grp"><span>Direzione</span><div class="seg" id="rdir"></div></div>
 <label class="tg keep"><input type="checkbox" id="met"> Metronomo</label>
@@ -565,9 +565,9 @@ function startP(){
   sched();pl.timer=setInterval(sched,25);pl.raf=requestAnimationFrame(frame);
 }
 function stopP(){if(!pl)return;clearInterval(pl.timer);cancelAnimationFrame(pl.raf);pl=null;$('roll').hidden=true;$('rs').innerHTML='';document.body.style.overflow=''}
-const setBpm=v=>{reanchor();st.bpm=Math.max(40,Math.min(240,v));if(pl)pl.nb=Math.ceil(pl.b0);$('bpm').value=st.bpm;$('bpmv').textContent=st.bpm;rollUI();save()};
+const setBpm=v=>{reanchor();st.bpm=Math.max(1,Math.min(240,Math.round(v)||1));if(pl)pl.nb=Math.ceil(pl.b0);$('bpm').value=st.bpm;$('bpmv').textContent=st.bpm;rollUI();save()};
 $('play').onclick=()=>pl?stopP():startP();$('rstop').onclick=stopP;
-$('rm').onclick=()=>setBpm(st.bpm-4);$('rp').onclick=()=>setBpm(st.bpm+4);
+const stp=()=>st.bpm<=20?1:st.bpm<=60?2:4;$('rm').onclick=()=>setBpm(st.bpm-stp());$('rp').onclick=()=>setBpm(st.bpm+stp());
 $('rdirb').onclick=()=>{st.dir=st.dir==='bot'?'top':'bot';save();controls();if(pl){layoutRoll();pl.k=null}rollUI()};
 $('bpm').oninput=e=>setBpm(+e.target.value);
 $('met').onchange=e=>{st.met=e.target.checked;save()};
