@@ -76,15 +76,21 @@ label.tg{display:flex;align-items:center;gap:8px;color:#f6efe7;min-height:42px;c
 label.tg input{width:20px;height:20px;accent-color:var(--acc)}
 body.focus .ctrl label.tg:not(.keep){display:none}
 body.focus .ctrl input[type=range]{height:34px;width:130px}
-#pb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;gap:14px;background:#1d130ef2;color:#f6efe7;border:1px solid #ffffff26;border-radius:14px;padding:8px 10px 8px 16px;box-shadow:0 8px 24px #0008}
-#pb[hidden]{display:none}
-#pbc{font-family:Archivo,Inter,sans-serif;font-size:22px;min-width:3.2em}
-#pbd i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ffffff30;margin:0 3px;vertical-align:-1px}
-#pbd i.on{background:var(--acc)}#pbd i.on.one{background:#ffb35c}
-#pbn{font-size:13px;color:#cbb9a8}
-#pbs{background:#3d2a20;color:#f6efe7;padding:0 14px;min-height:38px}
-.crow{padding-left:8px;padding-right:4px}body.playing .board{padding-bottom:75vh}
-.crow.now{background:linear-gradient(90deg,#e4572e22,#e4572e08 40%,transparent);box-shadow:inset 4px 0 0 var(--acc);border-radius:10px}
+#roll{position:fixed;inset:0;z-index:20;background:var(--band);display:flex;flex-direction:column;color:#f6efe7}
+#roll[hidden]{display:none}
+.rbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:calc(8px + env(safe-area-inset-top)) max(3vw,14px) 8px;border-bottom:1px solid #ffffff1f;background:#1d130e}
+#rc{font-family:Archivo,Inter,sans-serif;font-size:28px;font-weight:800;min-width:3.4em}
+#rd i{display:inline-block;width:14px;height:14px;border-radius:50%;background:#ffffff30;margin:0 4px;vertical-align:-2px}
+#rd i.on{background:var(--acc)}#rd i.one{background:#ffb35c}
+#rn{font-size:14px;color:#cbb9a8;min-width:8em}
+.rbar button{background:#3d2a20;color:#f6efe7;padding:0 14px;min-height:40px}
+.rbar .stop{background:var(--acc);color:#fff;font-weight:700;margin-left:auto}
+#rbpm{font-variant-numeric:tabular-nums;font-weight:700;min-width:2.5em;text-align:center;display:inline-block}
+#rv{position:relative;flex:1 1 auto;overflow:hidden}
+#rs{position:absolute;left:0;right:0;top:0}
+#rs .crow{position:absolute;left:0;right:0;top:0;padding-left:16px;will-change:transform;border-top:0;box-sizing:border-box}
+#rs .crow.now{background:linear-gradient(90deg,#e4572e26,#e4572e08 45%,transparent);box-shadow:inset 4px 0 0 var(--acc);border-radius:10px}
+#rslot{position:absolute;left:0;right:0;background:#ffffff0a;border-top:1px solid #e4572e55;border-bottom:1px solid #e4572e55;pointer-events:none}
 body.focus .ctrl .grp:not(.keep),body.focus .msg{display:none}
 body.focus .ctrl{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:8px}
 body.focus .ctrl .grp{flex-direction:row;align-items:center;gap:6px}
@@ -118,6 +124,7 @@ main h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
 <div class="grp keep"><span>Scorrimento</span><div class="seg"><button type="button" id="play" class="playb">▶ Scorri</button></div></div>
 <div class="grp keep"><span>Tempo <b id="bpmv"></b> bpm</span><input type="range" id="bpm" min="40" max="240" step="1" aria-label="Tempo in bpm"></div>
 <div class="grp keep"><span>Battiti per accordo</span><div class="seg" id="bpc"></div></div>
+<div class="grp"><span>Direzione</span><div class="seg" id="rdir"></div></div>
 <label class="tg keep"><input type="checkbox" id="met"> Metronomo</label>
 <div class="grp"><span>&nbsp;</span><button type="button" id="fs" style="background:#3d2a20;color:#f6efe7;padding:0 12px">⛶ Solo manici</button></div>
 </div>
@@ -127,7 +134,13 @@ main h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
 
 <section class="board band"><div class="wrap" id="out"></div>
 <div id="fx"><button id="fxx" aria-label="Esci da schermo intero">✕ Esci</button></div>
-<div id="pb" hidden><b id="pbc">–</b><span id="pbd"></span><span id="pbn"></span><button type="button" id="pbs">■ Stop</button></div>
+<div id="roll" hidden role="dialog" aria-label="Scorrimento a tempo">
+<div class="rbar"><b id="rc">–</b><span id="rd"></span><span id="rn"></span>
+<span><button type="button" id="rm" aria-label="Più lento">−</button> <b id="rbpm"></b> bpm <button type="button" id="rp" aria-label="Più veloce">+</button></span>
+<button type="button" id="rdirb"></button>
+<button type="button" class="stop" id="rstop">■ Stop</button></div>
+<div id="rv"><div id="rslot"></div><div class="wrap" id="rs"></div></div>
+</div>
 </section>
 
 <main class="band" style="background:var(--bg)"><div class="wrap">
@@ -149,7 +162,7 @@ main h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
 <li>Improvvisa sull'arpeggio di settima e, ad ogni cambio, atterra sulla nota più vicina dell'accordo nuovo (la freccia arancione ti dice quale).</li>
 <li><b>Frecce</b>: «Da dove vengono» mostra dov'era ogni voce nell'accordo prima; «Dove andranno» mostra dove va ogni nota nell'accordo dopo, così sai in anticipo dove atterrare. «Nessuna» lascia solo i colori.</li>
 <li>Poi passa alla scala: le note verdi restano uguali, quindi le frasi possono attraversare il cambio. Le arancioni sono le note da «aggiornare».</li>
-<li><b>▶ Scorri</b> fa scorrere i manici a tempo: imposta i bpm e quanti battiti dura ogni accordo (4 = una battuta in 4/4). L'accordo corrente sale in cima ed è evidenziato; in basso vedi il battito e l'accordo dopo. Anche la barra spaziatrice avvia e ferma.</li>
+<li><b>▶ Scorri</b> apre un rullo a schermo intero che scorre in modo continuo a tempo: imposta i bpm e quanti battiti dura ogni accordo (4 = una battuta in 4/4). L'accordo che stai suonando attraversa la fascia chiara mentre dura, ed è evidenziato; quello dopo arriva piano piano. Con «Dall'alto» i prossimi accordi scendono dall'alto, con «Dal basso» salgono. Spazio avvia e ferma, Esc chiude.</li>
 <li>Cambia solo la forma di partenza e ripeti: con le cinque forme hai coperto tutto il manico.</li>
 </ul>
 </section>
@@ -210,7 +223,7 @@ const PRE=[
 const KN={scale:'Scala',tri:'Triade',sev:'Settima'};
 const COL={scale:'#3a6ea5',tri:'#8e5aa8',sev:'#d1495b'};
 
-let st={seq:'Dm7 G7 Cmaj7',bp:1,bpm:80,bpc:4,met:true,vl:'on',ar:'bk',cols:['scale','tri','sev'],lab:'deg',nm:'en',ov:{}};
+let st={seq:'Dm7 G7 Cmaj7',bp:1,bpm:80,bpc:4,met:true,dir:'top',vl:'on',ar:'bk',cols:['scale','tri','sev'],lab:'deg',nm:'en',ov:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem('cambiAcc')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('cambiAcc',JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -468,6 +481,7 @@ function controls(){
   seg('lab',[['deg','Gradi'],['note','Note'],['fin','Dita'],['none','Vuote']],'lab');
   seg('nm',[['en','C D E'],['it','Do Re Mi']],'nm');
   seg('bpc',[[1,'1'],[2,'2'],[4,'4'],[8,'8']],'bpc');
+  seg('rdir',[['top','Dall\'alto'],['bot','Dal basso']],'dir');
   $('bpm').value=st.bpm;$('bpmv').textContent=st.bpm;$('met').checked=st.met;
   const fw=st.ar==='fw';
   $('leg').innerHTML=st.vl==='on'?(fw?`<span><i style="background:var(--com)"></i>Resta nell'accordo dopo</span><span><i style="background:var(--mov)"></i>Si sposta</span>${st.ar!=='no'?`<span><i style="border:1.6px dashed #ffb35c;width:12px;height:12px"></i>Dove andrà nell'accordo dopo (freccia)</span>`:''}<span>Bordo bianco = fondamentale · l'ultimo accordo va verso il primo (giro)</span>`
@@ -478,7 +492,7 @@ let tq=null;
 $('seq').addEventListener('input',e=>{clearTimeout(tq);tq=setTimeout(()=>{st.seq=e.target.value;save();render()},250)});
 $('pre').onchange=e=>{const p=PRE[+e.target.value];if(!p)return;st.seq=p[1];st.bp=p[2];$('seq').value=st.seq;save();render()};
 
-function render(){controls();compute();draw();if(pl&&pl.cur>=0)markRow(pl.cur)}
+function render(){controls();compute();draw();if(pl){layoutRoll();pl.k=null}}
 function draw(){
   const out=$('out'),ks=st.cols,N=ks.length,W=out.clientWidth||1200;
   const narrow=W<820,LAB=narrow?0:170;
@@ -507,50 +521,65 @@ function draw(){
     svg.setAttribute('aria-label',label);
     board(svg,{notes:voice?A.notes.map((n,j)=>({...n,st:V.st[j]})):A.notes,f0,f1,width:bw,sp,label,sub,lo:r.lo,hi:r.hi,col:COL[k],voice,ghosts:voice&&st.ar!=='no'?V.ghosts:null})});
 }
-// ---------- scorrimento a tempo ----------
+// ---------- scorrimento a tempo: un rullo continuo ----------
+// p = accordi trascorsi (con decimali). All'inizio di ogni accordo il suo manico è esattamente nella "fessura";
+// l'accordo corrente attraversa la fascia (rslot) per tutta la sua durata: entra sul primo battito, è centrato a metà, esce alla fine.
 let ac=null,pl=null;
 function click(t,acc){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=acc?1600:1100;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(acc?0.5:0.28,t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.06)}
-const rowEl=i=>$('out').querySelector(`.crow[data-ri="${i}"]`);
-let anim=null;
-function scrollToRow(i,ms){const el=rowEl(i);if(!el)return;const to=Math.max(0,el.getBoundingClientRect().top+scrollY-8),from=scrollY;
-  cancelAnimationFrame(anim);if(ms<=0||matchMedia('(prefers-reduced-motion: reduce)').matches){scrollTo(0,to);return}
-  const t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;scrollTo(0,from+(to-from)*e);if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
-function markRow(i){$('out').querySelectorAll('.crow.now').forEach(e=>e.classList.remove('now'));const el=rowEl(i);el&&el.classList.add('now')}
-function showBeat(ev){
-  const r=rows[ev.i];if(!r)return;$('pbc').textContent=chordName(r.c);
-  $('pbd').innerHTML=Array.from({length:st.bpc},(_,j)=>`<i class="${j<=ev.b?'on':''}${j===0&&ev.b===0?' one':''}"></i>`).join('');
-  const nx=rows[(ev.i+1)%rows.length];$('pbn').textContent=rows.length>1?'poi '+chordName(nx.c):'';
+const clk=()=>ac?ac.currentTime:performance.now()/1000;
+const beatsAt=t=>pl.b0+(t-pl.t0)*st.bpm/60;
+function reanchor(){if(!pl)return;const t=clk();pl.b0=beatsAt(t);pl.t0=t}
+function sched(){ // clic del metronomo programmati in anticipo sul clock audio
+  if(!pl||!ac)return;const until=clk()+0.15;
+  while(true){const t=pl.t0+(pl.nb-pl.b0)*60/st.bpm;if(t>until)break;if(t>=clk()-0.01&&st.met)click(t,pl.nb%st.bpc===0);pl.nb++}
 }
-function sched(){
-  if(!pl)return;const L=rows.length;if(!L)return stopP();
-  while(pl.t<ac.currentTime+0.12){pl.i%=L;
-    if(st.met)click(pl.t,pl.b===0);pl.q.push({t:pl.t,i:pl.i,b:pl.b});
-    pl.b++;if(pl.b>=st.bpc){pl.b=0;pl.i=(pl.i+1)%L}pl.t+=60/st.bpm}
+function layoutRoll(){
+  const out=$('out'),rs=$('rs');rs.style.setProperty('--n',out.style.getPropertyValue('--n'));rs.style.setProperty('--lab',out.style.getPropertyValue('--lab'));
+  const src=[...out.querySelectorAll('.crow')];pl.src=src;pl.H=Math.max(...src.map(e=>e.offsetHeight))+12;
+  rs.innerHTML='';pl.nodes=new Map();
+  const vh=$('rv').clientHeight;pl.slot=st.dir==='bot'?Math.round(pl.H*0.5+8):Math.max(8,Math.round(vh-pl.H*1.5-8)); // zona dell'accordo corrente (a metà accordo è esattamente qui)
+  $('rslot').style.top=pl.slot+'px';$('rslot').style.height=pl.H+'px';
 }
-function tick(){
-  if(!pl)return;const now=ac.currentTime;
-  while(pl.q.length&&pl.q[0].t<=now){const ev=pl.q.shift();showBeat(ev);
-    if(ev.b===0&&ev.i!==pl.cur){pl.cur=ev.i;markRow(ev.i);scrollToRow(ev.i,Math.min(700,60000/st.bpm*0.6))}}
-  pl.raf=requestAnimationFrame(tick);
+function nodeFor(m){
+  if(pl.nodes.has(m))return pl.nodes.get(m);
+  const L=pl.src.length,e=pl.src[((m%L)+L)%L].cloneNode(true);e.style.height=pl.H+'px';$('rs').appendChild(e);pl.nodes.set(m,e);return e;
 }
+function frame(){
+  if(!pl)return;
+  const beats=Math.max(0,beatsAt(clk())),p=beats/st.bpc,k=Math.floor(p),L=pl.src.length,vh=$('rv').clientHeight;
+  const sgn=st.dir==='bot'?1:-1; // dal basso: i prossimi stanno sotto e salgono; dall'alto: stanno sopra e scendono
+  const n=Math.ceil(vh/pl.H)+2,keep=new Set();
+  for(let m=k-n;m<=k+n;m++){const y=pl.slot+sgn*(m-p+0.5)*pl.H;if(y>vh||y+pl.H<0)continue;
+    const e=nodeFor(m);keep.add(m);e.style.transform=`translateY(${y.toFixed(1)}px)`;e.classList.toggle('now',m===k)}
+  for(const [m,e] of pl.nodes)if(!keep.has(m)){e.remove();pl.nodes.delete(m)}
+  if(k!==pl.k){pl.k=k;const r=rows[((k%L)+L)%L],nx=rows[(((k+1)%L)+L)%L];$('rc').textContent=chordName(r.c);$('rn').textContent=L>1?'poi '+chordName(nx.c):''}
+  const b=Math.floor(beats)%st.bpc;if(b!==pl.bt){pl.bt=b;$('rd').innerHTML=Array.from({length:st.bpc},(_,j)=>`<i class="${j<=b?'on':''}${j===0&&b===0?' one':''}"></i>`).join('')}
+  pl.raf=requestAnimationFrame(frame);
+}
+function rollUI(){$('rbpm').textContent=st.bpm;$('rdirb').textContent=st.dir==='bot'?'↑ Dal basso':'↓ Dall\'alto'}
 function startP(){
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
-  if(!ac||!rows.length)return;
-  pl={i:0,b:0,t:ac.currentTime+0.15,q:[],cur:-1};$('pb').hidden=false;document.body.classList.add('playing');$('play').textContent='■ Ferma';
-  pl.cur=0;markRow(0);scrollToRow(0,400);sched();pl.timer=setInterval(sched,25);pl.raf=requestAnimationFrame(tick);
+  if(!rows.length)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){ac=null}
+  $('roll').hidden=false;document.body.style.overflow='hidden';
+  const t=clk()+0.1;pl={t0:t,b0:0,nb:0,k:null,bt:null};layoutRoll();rollUI();
+  sched();pl.timer=setInterval(sched,25);pl.raf=requestAnimationFrame(frame);
 }
-function stopP(){if(!pl)return;clearInterval(pl.timer);cancelAnimationFrame(pl.raf);pl=null;$('pb').hidden=true;document.body.classList.remove('playing');$('play').textContent='▶ Scorri';markRow(-1)}
-$('play').onclick=()=>pl?stopP():startP();$('pbs').onclick=stopP;
-$('bpm').oninput=e=>{st.bpm=+e.target.value;$('bpmv').textContent=st.bpm;save()};
+function stopP(){if(!pl)return;clearInterval(pl.timer);cancelAnimationFrame(pl.raf);pl=null;$('roll').hidden=true;$('rs').innerHTML='';document.body.style.overflow=''}
+const setBpm=v=>{reanchor();st.bpm=Math.max(40,Math.min(240,v));if(pl)pl.nb=Math.ceil(pl.b0);$('bpm').value=st.bpm;$('bpmv').textContent=st.bpm;rollUI();save()};
+$('play').onclick=()=>pl?stopP():startP();$('rstop').onclick=stopP;
+$('rm').onclick=()=>setBpm(st.bpm-4);$('rp').onclick=()=>setBpm(st.bpm+4);
+$('rdirb').onclick=()=>{st.dir=st.dir==='bot'?'top':'bot';save();controls();if(pl){layoutRoll();pl.k=null}rollUI()};
+$('bpm').oninput=e=>setBpm(+e.target.value);
 $('met').onchange=e=>{st.met=e.target.checked;save()};
-document.addEventListener('keydown',e=>{if(e.key===' '&&!e.target.closest('input,select,button')){e.preventDefault();$('play').click()}});
+document.addEventListener('keydown',e=>{if(e.key===' '&&!e.target.closest('input,select,button')){e.preventDefault();$('play').click()}if(e.key==='Escape')stopP()});
+window.addEventListener('resize',()=>{if(pl){setTimeout(()=>{if(pl){layoutRoll();pl.k=null}},200)}});
 
 function focusOn(){document.body.classList.add('focus');try{const el=document.documentElement,r=el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen&&el.webkitRequestFullscreen();r&&r.catch&&r.catch(()=>{})}catch(e){}draw()}
 function focusOff(){if(!document.body.classList.contains('focus'))return;document.body.classList.remove('focus');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}draw()}
 $('fs').onclick=focusOn;$('fxx').onclick=focusOff;
 let wasFs=false;document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)wasFs=true;else if(wasFs){wasFs=false;focusOff()}draw()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')focusOff()});
-let rz=null;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{draw();if(pl&&pl.cur>=0)markRow(pl.cur)},120)});
+let rz=null;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,120)});
 $('seq').value=st.seq;
 render();
 window.cambiAcc={parseChord,match,rows:()=>rows,st};
