@@ -1,5 +1,5 @@
 // Offline cache for Le note del piano. Bump VERSION when files change.
-const VERSION='resources-piano-notes-v1';
+const VERSION='resources-piano-notes-v2';
 const FILES=['./','index.html','fonts.css','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png','favicon-32.png','icon.svg',
  'fonts/Archivo-700.woff2','fonts/Archivo-800.woff2','fonts/Inter-400.woff2','fonts/Inter-600.woff2','fonts/Inter-700.woff2',
  'audio/A2.mp3','audio/Ds3.mp3','audio/A3.mp3','audio/Ds4.mp3','audio/A4.mp3','audio/C5.mp3'];
