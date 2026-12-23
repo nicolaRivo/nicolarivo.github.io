@@ -80,6 +80,7 @@ main h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:4px}
 .game{min-height:100vh;min-height:100svh;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:24px}
 .gtop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
 .gtitle{font-family:Archivo,Inter,sans-serif;font-weight:700;font-size:18px;flex:1 1 200px}
+.sndb{min-width:44px;padding:0}
 .gst{display:flex;gap:6px;flex-wrap:wrap}
 .gst .chip{min-height:40px;padding:4px 10px}
 .gst .chip b{font-size:16px;font-variant-numeric:tabular-nums}
@@ -137,11 +138,12 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 button{font-size:14px;min-height:38px}
 .cta{font-size:15px;padding:0 18px}
 .chip{min-height:38px;padding:3px 10px}
+.tabs .q{flex:0 0 40px;background:var(--band2);color:var(--bandink);font-weight:600}
 /* percorso a schede */
 #homeV{display:flex;flex-direction:column}
 .tabs{display:flex;gap:4px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px;flex:none}
 .tabs button{flex:1 1 auto;padding:0 4px;background:none;color:var(--bmute);white-space:nowrap}
-.tabs button[aria-pressed=true]{background:var(--bandink);color:var(--band);font-weight:600}
+.tabs button:not(.q)[aria-pressed=true]{background:var(--bandink);color:var(--band);font-weight:600}
 #homeV [data-t]:not(.on),.next,main .sub,.free h3{display:none!important}
 header{padding-top:8px;padding-bottom:8px}header .hrow>div:first-child{display:none}
 .hud{flex:1}.hud .chip{flex:1}
@@ -175,11 +177,12 @@ main .chap h2{display:none}
 .msub button[aria-pressed=true]{background:var(--band);color:var(--bandink);font-weight:600}
 /* partita */
 .game{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
-#gameV .wrap{height:100%;display:grid;grid-template-columns:44px 0 minmax(0,1fr) auto auto;grid-template-rows:44px auto minmax(0,1fr) auto auto;column-gap:10px}
-#gameV:has(#staff:not([hidden])) .wrap{grid-template-columns:44px 100px minmax(0,1fr) auto auto}
+#gameV .wrap{height:100%;display:grid;grid-template-columns:98px 0 minmax(0,1fr) auto auto;grid-template-rows:44px auto minmax(0,1fr) auto auto;column-gap:10px}
+#gameV:has(#staff:not([hidden])) .wrap{grid-template-columns:98px 46px minmax(0,1fr) auto auto}
 .gtop,.qrow{display:contents}
 .gtitle,#gH{display:none}
 #quit{grid-area:1/1;width:44px;min-height:44px;padding:0;font-size:0}#quit::before{content:"✕";font-size:18px}
+#sndG{grid-area:1/1;justify-self:end;width:44px;min-height:44px}
 .qtext{grid-area:1/2/2/4;align-self:center}
 .qp{font-size:clamp(16px,2.3vw,20px);line-height:1.1}
 .qs{font-size:12px;line-height:1.25;min-height:0;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -274,9 +277,9 @@ main .chap h2{display:none}
 <h2>&nbsp;</h2>
 <h3>Dal jazz</h3>
 <ul>
-<li><b>Le ottave come forme.</b> Due corde sopra e due tasti più in là (tre se attraversi la corda di Si), oppure tre corde sopra e tre tasti indietro: sono le stesse forme del CAGED.</li>
+<li><b>Le ottave come forme.</b> Due corde sopra e due tasti più in là (tre se attraversi la corda di <span class="nn">Si</span>), oppure tre corde sopra e tre tasti indietro: sono le stesse forme del CAGED.</li>
 <li><b>Una nota ovunque.</b> Scegli una nota e trovala su tutto il manico prima di passare alla successiva: è l'esercizio che collega le cinque posizioni.</li>
-<li><b>Ciclo delle quarte su ogni corda, col metronomo.</b> Una nota per battito dalla 6ª alla 1ª corda, poi la quarta sopra. Così pensi alle note come in un giro armonico (Do, Fa, Si♭, Mi♭…).</li>
+<li><b>Ciclo delle quarte su ogni corda, col metronomo.</b> Una nota per battito dalla 6ª alla 1ª corda, poi la quarta sopra. Così pensi alle note come in un giro armonico (<span class="nn">Do, Fa, Si♭, Mi♭</span>…).</li>
 <li><b>Suona davvero.</b> Tieni la chitarra in mano e suona ogni risposta prima di cliccarla, o attiva il microfono. Di' il nome ad alta voce: suono, nome e posizione si fissano insieme.</li>
 </ul>
 </div>
@@ -287,7 +290,7 @@ main .chap h2{display:none}
 <li>Ogni tappa ha 20–30 domande. Più rispondi in fretta, più punti; le risposte giuste di fila alzano il moltiplicatore fino a ×2,5.</li>
 <li>Stelle: ★ con l'80% di risposte giuste, ★★ con il 90% e un tempo vicino all'obiettivo, ★★★ con il 95% sotto l'obiettivo.</li>
 <li>Una nota sbagliata torna qualche domanda dopo, finché non la azzecchi.</li>
-<li>Tastiera: in «Che nota è» premi la lettera (C D E F G A B), con Maiuscola per il ♯. Esc per uscire.</li>
+<li>Tastiera: in «Che nota è» premi la lettera (C D E F G A B), con Maiuscola per il semitono sopra. Esc per uscire.</li>
 <li>Funziona anche offline: dal browser «Aggiungi a schermata Home» la installi come un'app.</li>
 </ul>
 </div>
@@ -298,6 +301,7 @@ main .chap h2{display:none}
 <section class="band dark game" id="gameV" hidden><div class="wrap">
 <div class="gtop">
 <button class="ghost" id="quit">✕ Esci</button>
+<button class="ghost sndb" id="sndG" type="button"></button>
 <div class="gtitle" id="gT"></div>
 <div class="gst">
 <div class="chip"><small>Domanda</small><b id="gQ">–</b></div>
@@ -327,7 +331,7 @@ const GL={"clef": "M376 415C374 427 376 428 382 434C490 535 572 662 572 815C572 
 const $=id=>document.getElementById(id);
 const OPEN=[40,45,50,55,59,64],SNUM=['6','5','4','3','2','1'],SNAME=['Mi grave','La','Re','Sol','Si','Mi cantino'],NF=22,K=0.55;
 const LET='CDEFGAB',NATP=[0,2,4,5,7,9,11],IT={C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'};
-const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const PCN=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B']; // alterazioni come nei nomi delle tonalità: tutti bemolli tranne il Fa♯
 const CYC=[0,5,10,3,8,1,6,11,4,9,2,7];
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -341,10 +345,11 @@ const save=()=>{try{localStorage.setItem('noteManico',JSON.stringify(st))}catch(
 
 // ---------- nomi ----------
 const tr=sp=>(st.nm==='it'?IT[sp[0]]:sp[0])+(sp[1]==='#'?'♯':sp[1]==='b'?'♭':'');
-const spell=(pc,pref)=>NATP.includes(pc)?SH[pc]:(pref==='b'?FL[pc]:pref==='#'?SH[pc]:(Math.random()<.5?SH[pc]:FL[pc]));
-const pcBoth=pc=>NATP.includes(pc)?tr(SH[pc]):tr(SH[pc])+' / '+tr(FL[pc]);
-const pcShort=pc=>NATP.includes(pc)?tr(SH[pc]):tr(SH[pc])+'/'+tr(FL[pc]);
-const octName=m=>tr(SH[m%12])+(Math.floor(m/12)-1);
+const spell=pc=>PCN[pc];
+const pcName=pc=>tr(PCN[pc]);
+// nelle frasi: Do/Re/Mi… diventano C/D/E… se i nomi sono anglosassoni ("La" articolo resta com'è)
+const loc=s=>st.nm==='it'?s:s.replace(/(?<![\p{L}])(Do|Re|Mi|Fa|Sol|La|Si)(?![\p{L}])(?! (?:stessa|posizione|scala))/gu,m=>({Do:'C',Re:'D',Mi:'E',Fa:'F',Sol:'G',La:'A',Si:'B'})[m]);
+const octName=m=>pcName(m%12)+(Math.floor(m/12)-1);
 const midiOf=c=>OPEN[c.s]+c.f, pcOf=c=>midiOf(c)%12, ck=c=>c.s+'_'+c.f;
 const where=c=>`corda ${SNUM[c.s]}, ${c.f===0?'a vuoto':'tasto '+c.f}`;
 
@@ -409,7 +414,7 @@ function pluck(midi){
 }
 function playNote(midi){if(!st.snd||st.mic||!ensureAC())return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=pluck(midi);g.gain.value=0.7;s.connect(g).connect(ac.destination);s.start(ac.currentTime+0.01)}
 function buzz(){if(!st.snd||!ensureAC())return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.value=110;g.gain.setValueAtTime(0.06,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.2)}
-function click(t,acc){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=acc?1600:1100;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(acc?0.5:0.3,t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.06)}
+function click(t,acc){if(!st.snd)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=acc?1600:1100;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(acc?0.5:0.3,t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.06)}
 
 // ---------- microfono (YIN semplificato) ----------
 let mic=null;
@@ -513,7 +518,11 @@ function seg(id,opts,get,set,multi){
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const [v]=opts[+b.dataset.i];set(v,+b.dataset.i);save();controls();home()};
 }
 function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,4200)}
+// interruttori rapidi: suono (anche in partita) e nomi delle note
+function sndUI(){document.querySelectorAll('.sndb').forEach(b=>{b.textContent=st.snd?'🔊':'🔇';b.setAttribute('aria-pressed',String(st.snd));b.setAttribute('aria-label','Suono');b.title=st.snd?'Suono attivo: tocca per toglierlo':'Suono spento: tocca per riattivarlo'})}
+document.addEventListener('click',e=>{if(e.target.closest('.sndb')){st.snd=!st.snd;save();controls()}else if(e.target.closest('.nmb')){st.nm=st.nm==='it'?'en':'it';save();controls();home()}});
 function controls(){
+  document.querySelectorAll('.nn').forEach(e=>{e.dataset.n=e.dataset.n||e.textContent;e.textContent=loc(e.dataset.n)});
   seg('nm',[['it','Do Re Mi'],['en','C D E']],()=>st.nm,v=>st.nm=v);
   seg('snd',[[true,'Sì'],[false,'No']],()=>st.snd,v=>st.snd=v);
   seg('micS',[[false,'No'],[true,'🎤 Sì']],()=>st.mic,v=>{st.mic=v;if(v)micOn();else micOff()});
@@ -524,6 +533,7 @@ function controls(){
   seg('fFr',Object.keys(FRS).map(k=>[k,k.replace('-','–')]),()=>F.fr,v=>F.fr=v);
   seg('fNat',[[1,'Naturali'],[0,'Tutte']],()=>F.nat,v=>F.nat=v);
   seg('fN',[[10,'10'],[20,'20'],[40,'40']],()=>F.n,v=>F.n=v);
+  sndUI();
   $('fStr').parentNode.hidden=F.mode==='ott'||F.mode==='leggi';
 }
 const starHtml=n=>`<span class="stars">${'★'.repeat(n)}<span class="e">${'★'.repeat(3-n)}</span></span>`;
@@ -533,9 +543,9 @@ function home(){
    <div class="chip"><small>Serie</small><b>🔥 ${sk} ${sk===1?'giorno':'giorni'}</b></div>
    <div class="chip"><small>Oggi</small><b>${td>=st.goal?'✓ ':''}${Math.min(td,st.goal)}/${st.goal} tappe</b></div>`;
   const nxt=STAGES.find(s=>(st.stars[s.id]||0)<2)||SPEC[0];
-  $('next').innerHTML=`<div><small style="color:var(--mute)">Prossima tappa consigliata</small><h3>${nxt.t}</h3><p>${nxt.d}</p></div><button class="cta" data-go="${nxt.id}">▶ Gioca</button>`;
+  $('next').innerHTML=`<div><small style="color:var(--mute)">Prossima tappa consigliata</small><h3>${loc(nxt.t)}</h3><p>${loc(nxt.d)}</p></div><button class="cta" data-go="${nxt.id}">▶ Gioca</button>`;
   let no=0;
-  $('chaps').innerHTML=CH.map((c,ci)=>`<section class="chap" data-t="c${ci}"><h2>${ci+1} · ${c.t}</h2><p class="sub">${c.d}</p><div class="stages${STAGES.filter(s=>s.ch===ci).length<5?' few':''}">${STAGES.filter(s=>s.ch===ci).map(s=>card(s,++no,s===nxt)).join('')}</div></section>`).join('');
+  $('chaps').innerHTML=CH.map((c,ci)=>`<section class="chap" data-t="c${ci}"><h2>${ci+1} · ${loc(c.t)}</h2><p class="sub">${loc(c.d)}</p><div class="stages${STAGES.filter(s=>s.ch===ci).length<5?' few':''}">${STAGES.filter(s=>s.ch===ci).map(s=>card(s,++no,s===nxt)).join('')}</div></section>`).join('');
   $('spec').innerHTML=SPEC.map(s=>card(s,0,false)).join('');
   if(!tab)tab=nxt.ch===undefined?'lib':'c'+nxt.ch;
   showTab();heat();
@@ -544,26 +554,26 @@ function home(){
 let tab='',msub=0;
 const TABS=[['c0','Corde'],['c1','Manico'],['c2','Ottave'],['c3','Lettura'],['lib','Libero'],['map','Mappa'],['opz','Opzioni'],['met','Metodo']];
 function showTab(){
-  $('tabs').innerHTML=TABS.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===tab}">${l}</button>`).join('');
+  $('tabs').innerHTML=TABS.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')+`<button type="button" class="q nmb" aria-label="Nomi delle note">${st.nm==='it'?'Do':'C'}</button><button type="button" class="q sndb"></button>`;sndUI();
   document.querySelectorAll('#homeV [data-t]').forEach(e=>e.classList.toggle('on',e.dataset.t===tab));
   $('msub').innerHTML=['Dalla chitarra classica','Dal jazz','Come giocare'].map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===msub}">${l}</button>`).join('');
   document.querySelectorAll('#met>div:not(.msub)').forEach((e,i)=>e.classList.toggle('on',i===msub));
 }
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.k;showTab();heat()}};
+$('tabs').onclick=e=>{const b=e.target.closest('button[data-k]');if(b){tab=b.dataset.k;showTab();heat()}};
 $('msub').onclick=e=>{const b=e.target.closest('button');if(b){msub=+b.dataset.i;showTab()}};
-const card=(s,no,sug)=>`<button type="button" class="st${sug?' sug':''}" data-go="${s.id}"><h3>${no?`<span class="num">${no}</span>`:''}${s.t}</h3><div class="d">${s.d}</div><div class="m">${starHtml(st.stars[s.id]||0)}<span>${st.best[s.id]?'Record '+st.best[s.id].toLocaleString('it-IT'):'Da giocare'}</span></div></button>`;
+const card=(s,no,sug)=>`<button type="button" class="st${sug?' sug':''}" data-go="${s.id}"><h3>${no?`<span class="num">${no}</span>`:''}${loc(s.t)}</h3><div class="d">${loc(s.d)}</div><div class="m">${starHtml(st.stars[s.id]||0)}<span>${st.best[s.id]?'Record '+st.best[s.id].toLocaleString('it-IT'):'Da giocare'}</span></div></button>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const s=[...STAGES,...SPEC].find(x=>x.id===b.dataset.go);if(s)start(s)});
 $('fGo').onclick=()=>{const F=st.free,str=F.mode==='ott'||F.mode==='leggi'?ALL:F.str.map((v,i)=>v?i:-1).filter(i=>i>=0);
   start({id:'free',t:'Allenamento libero · '+MODES.find(m=>m[0]===F.mode)[1],d:'',mode:F.mode,str,fr:FRS[F.fr],nat:F.nat,n:F.mode==='ott'?Math.max(4,Math.round(F.n/2.5)):F.n,tgt:F.mode==='leggi'?3:2.5})};
 
 function heat(){
   const m=new Map();let seen=0,good=0;
-  for(let s=0;s<6;s++)for(let f=0;f<=NF;f++){const o=cellSt({s,f}),g=grade(o);if(g)seen++;if(g===3)good++;m.set(s+'_'+f,{g,t:tr(SH[(OPEN[s]+f)%12])})}
+  for(let s=0;s<6;s++)for(let f=0;f<=NF;f++){const o=cellSt({s,f}),g=grade(o);if(g)seen++;if(g===3)good++;m.set(s+'_'+f,{g,t:pcName((OPEN[s]+f)%12)})}
   drawFb($('map'),$('mapw'),{f0:0,f1:NF,heat:m,maxSp:34});
   $('mapsum').textContent=`${good} sicure su ${6*(NF+1)} · ${seen} incontrate`;
   const by=Array.from({length:12},()=>({n:0,ok:0,t:0,c:0}));
   for(const k in st.cells){const [s,f]=k.split('_').map(Number),o=st.cells[k],p=(OPEN[s]+f)%12;by[p].n+=o.n;by[p].ok+=o.ok;if(o.t){by[p].t+=o.t;by[p].c++}}
-  $('pcs').innerHTML=by.map((o,p)=>{const g=o.n?grade({n:o.n,ok:o.ok,t:o.c?o.t/o.c:0}):0;return `<div class="${['','r','y','g'][g]}"><b>${pcShort(p)}</b>${o.n?`${Math.round(o.ok/o.n*100)}% · <span style="white-space:nowrap">${o.c?fmt(o.t/o.c/1000)+' s':'–'}</span>`:'–'}</div>`}).join('');
+  $('pcs').innerHTML=by.map((o,p)=>{const g=o.n?grade({n:o.n,ok:o.ok,t:o.c?o.t/o.c:0}):0;return `<div class="${['','r','y','g'][g]}"><b>${pcName(p)}</b>${o.n?`${Math.round(o.ok/o.n*100)}% · <span style="white-space:nowrap">${o.c?fmt(o.t/o.c/1000)+' s':'–'}</span>`:'–'}</div>`}).join('');
 }
 
 // ---------- partita ----------
@@ -584,13 +594,13 @@ function makeQ(S,prev){
 function start(S){
   ensureAC();
   G={S,q:null,i:0,queue:[],score:0,combo:0,ok:0,tot:0,times:[],miss:[],slow:[],lock:false,t0:0,bpm:S.bpm||0,cycNotes:[],cycErr:false,beat:null};
-  if(S.mode==='cyc'){const k=Math.floor(Math.random()*12);for(let n=0;n<S.n;n++){const pc=CYC[(k+n)%12];for(let s=0;s<6;s++)G.queue.push({type:'trova',pc,sp:spell(pc,'b'),c:null,s,cyc:{n,s}})}}
+  if(S.mode==='cyc'){const k=Math.floor(Math.random()*12);for(let n=0;n<S.n;n++){const pc=CYC[(k+n)%12];for(let s=0;s<6;s++)G.queue.push({type:'trova',pc,sp:spell(pc),c:null,s,cyc:{n,s}})}}
   else{let prev=null;for(let i=0;i<S.n;i++){const q=makeQ(S,prev);G.queue.push(q);prev=q}}
   G.N=G.queue.length;$('gP').textContent='0';$('gC').textContent='×1';$('gBpm').textContent=G.bpm+' bpm';$('tbar').style.width='0';
   $('homeV').hidden=true;$('resV').hidden=true;$('gameV').hidden=false;window.scrollTo(0,0);
-  $('gT').textContent=S.t;$('gameV').classList.toggle('hasans',['mix','nome','adj'].includes(S.mode));$('gBpmC').hidden=!G.bpm;$('micI').hidden=!st.mic;
+  $('gT').textContent=loc(S.t);$('gameV').classList.toggle('hasans',['mix','nome','adj'].includes(S.mode));$('gBpmC').hidden=!G.bpm;$('micI').hidden=!st.mic;
   if(st.mic)micOn();
-  $('gH').textContent=S.d||'';
+  $('gH').textContent=loc(S.d||'');
   if(G.bpm)countIn();else next();
 }
 function stopBeat(){if(G&&G.beat){clearTimeout(G.beat);G.beat=null}}
@@ -599,12 +609,12 @@ $('quit').onclick=quit;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(G||!$('resV').hidden))quit()});
 
 function countIn(){
-  G.lock=true;$('qp').innerHTML='';$('qs').textContent='Pronti: quattro battiti di attacco';$('dots').innerHTML='';$('ans').innerHTML='';$('staff').hidden=true;
+  const g0=G;G.lock=true;$('qp').innerHTML='';$('qs').textContent='Pronti: quattro battiti di attacco';$('dots').innerHTML='';$('ans').innerHTML='';$('staff').hidden=true;
   drawGame();
   const beat=60/G.bpm,t0=ac?ac.currentTime+0.1:0;
-  for(let i=0;i<4;i++){if(ac)click(t0+i*beat,i===0);setTimeout(()=>{if(G)$('fbk').innerHTML=`<span class="count">${4-i}</span>`},(0.1+i*beat)*1000)}
+  for(let i=0;i<4;i++){if(ac)click(t0+i*beat,i===0);setTimeout(()=>{if(G===g0)$('fbk').innerHTML=`<span class="count">${4-i}</span>`},(0.1+i*beat)*1000)}
   G.nextBeat=t0+4*beat;
-  setTimeout(()=>{if(!G)return;$('fbk').innerHTML='';G.lock=false;next()},(0.1+4*beat)*1000-30);
+  setTimeout(()=>{if(G!==g0)return;$('fbk').innerHTML='';G.lock=false;next()},(0.1+4*beat)*1000-30);
 }
 function scheduleBeat(){
   // a tempo: ogni battito arriva la domanda successiva; se non hai risposto, è un errore
@@ -622,12 +632,12 @@ function next(){
     :q.type==='leggi'?cellsOf({...G.S,nat:0}).filter(c=>midiOf(c)===q.midi):q.targets;
   $('fbk').innerHTML='';$('fbk').className='fbk';
   $('gQ').textContent=`${Math.min(G.i,G.N)}/${G.N}`;
-  const sname=s=>`corda ${SNUM[s]} <span style="font-weight:500;color:var(--bmute)">(${SNAME[s]})</span>`;
+  const sname=s=>`corda ${SNUM[s]} <span style="font-weight:500;color:var(--bmute)">(${loc(SNAME[s])})</span>`;
   $('staff').hidden=q.type!=='leggi';$('gameV').classList.toggle('isnome',q.type==='nome');
   if(q.type==='trova'){$('qp').innerHTML=`Trova <b>${tr(q.sp)}</b> sulla ${sname(q.c.s)}`;$('qs').textContent=q.cyc?'Ciclo delle quarte: dalla 6ª alla 1ª corda':'Tocca la casella giusta'+(st.mic?' o suonala':'')}
-  if(q.type==='nome'){$('qp').innerHTML=q.ref?`Questa è <b>${tr(spell(pcOf(q.ref),'#'))}</b>. Che nota c'è sulla corda sopra?`:`Che nota è? <span style="font-weight:500;font-size:.6em;color:var(--bmute)">${where(q.c)}</span>`;$('qs').textContent='Scegli il nome qui sotto o premi la lettera (Maiuscola = ♯)'}
+  if(q.type==='nome'){$('qp').innerHTML=q.ref?`Questa è <b>${tr(spell(pcOf(q.ref)))}</b>. Che nota c'è sulla corda sopra?`:`Che nota è? <span style="font-weight:500;font-size:.6em;color:var(--bmute)">${where(q.c)}</span>`;$('qs').textContent='Scegli il nome qui sotto o premi la lettera (Maiuscola = un semitono sopra)'}
   if(q.type==='leggi'){$('staff').innerHTML=staffSvg(q.midi,q.sp);$('qp').innerHTML=`Suonala in <b>${G.S.fr[1]-G.S.fr[0]>6?'qualunque posizione':romanPos(G.S.fr)}</b>`;$('qs').textContent=G.S.fr[1]-G.S.fr[0]>6?'Va bene ogni casella che suona all\'altezza giusta':`Tasti ${G.S.fr[0]}–${G.S.fr[1]}`+(G.S.fr[0]===0?', corde vuote comprese':'')+(st.mic?' · tocca la casella o suonala':'')}
-  if(q.type==='ott'){$('qp').innerHTML=`Trova tutte le ottave di <b>${pcShort(q.pc)}</b>`;$('qs').textContent=`Mancano ${q.targets.length} caselle`}
+  if(q.type==='ott'){$('qp').innerHTML=`Trova tutte le ottave di <b>${pcName(q.pc)}</b>`;$('qs').textContent=`Mancano ${q.targets.length} caselle`}
   $('dots').innerHTML=q.cyc?SNUM.map((n,i)=>`<i class="${i<q.cyc.s?'d':i===q.cyc.s?'c':''}"></i>`).join(''):'';
   answersUI(q);drawGame();
   G.t0=performance.now();
@@ -638,7 +648,7 @@ const romanPos=fr=>fr[0]===0?'I posizione':['','I','II','III','IV','V','VI','VII
 function answersUI(q){
   if(q.type!=='nome'){$('ans').innerHTML='';return}
   const pcs=G.S.nat&&!q.ref?NATP:[0,1,2,3,4,5,6,7,8,9,10,11];
-  $('ans').innerHTML=pcs.map(p=>`<button type="button" data-p="${p}">${pcBoth(p).replace(' / ','<br>')}</button>`).join('');
+  $('ans').innerHTML=pcs.map(p=>`<button type="button" data-p="${p}">${pcName(p)}</button>`).join('');
 }
 $('ans').onclick=e=>{const b=e.target.closest('button[data-p]');if(b&&G&&G.q&&G.q.type==='nome')answer({pc:+b.dataset.p,btn:b})};
 document.addEventListener('keydown',e=>{if(!G||!G.q||G.q.type!=='nome'||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toUpperCase(),i=LET.indexOf(k);if(i<0||k.length!==1)return;
@@ -650,8 +660,8 @@ function onPitch(m){if(!G||!G.q||G.lock||G.q.done)return;const q=G.q;if(!['trova
 
 function marksFor(q,extra){
   const M=[];
-  if(q.type==='nome'){M.push({...q.c,k:'q'});if(q.ref)M.push({...q.ref,k:'ref',t:tr(spell(pcOf(q.ref),'#'))})}
-  if(q.type==='ott'){M.push({...q.start,k:'start',t:pcShort(q.pc).split('/')[0]});q.targets.forEach(c=>{if(q.found.has(ck(c)))M.push({...c,k:'found',t:tr(SH[q.pc]).replace(/[♯]/,'♯')})})}
+  if(q.type==='nome'){M.push({...q.c,k:'q'});if(q.ref)M.push({...q.ref,k:'ref',t:tr(spell(pcOf(q.ref)))})}
+  if(q.type==='ott'){M.push({...q.start,k:'start',t:pcName(q.pc)});q.targets.forEach(c=>{if(q.found.has(ck(c)))M.push({...c,k:'found',t:pcName(q.pc)})})}
   return M.concat(extra||[]);
 }
 function drawGame(extra){
@@ -669,13 +679,13 @@ function answer(a,timeout){
   const q=G.q;if(!q||q.done||G.lock&&!timeout)return;
   const ms=performance.now()-G.t0;
   if(q.type==='ott'){
-    if(timeout){q.done=true;finishQ(false,ms,q.targets.filter(c=>!q.found.has(ck(c))).map(c=>({...c,k:'show',t:pcShort(q.pc).split('/')[0]})));return}
+    if(timeout){q.done=true;finishQ(false,ms,q.targets.filter(c=>!q.found.has(ck(c))).map(c=>({...c,k:'show',t:pcName(q.pc)})));return}
     const c=a.c;if(!c)return;const hit=q.targets.find(x=>ck(x)===ck(c));
     if(ck(c)===ck(q.start))return;
     if(hit&&!q.found.has(ck(c))){q.found.add(ck(c));rec(c,true,ms/Math.max(1,q.found.size));playNote(midiOf(c));
       const left=q.targets.length-q.found.size;$('qs').textContent=left?`Mancano ${left} caselle`:'Tutte!';
       if(!left){q.done=true;finishQ(q.err===0,ms,[])}else drawGame()}
-    else if(!hit){q.err++;rec(c,false,ms);buzz();G.combo=0;$('gC').textContent='×1';drawGame([{...c,k:'no',t:'✕'}]);$('fbk').className='fbk no';$('fbk').innerHTML=`${tr(SH[pcOf(c)])}<small>non è ${pcShort(q.pc)}</small>`}
+    else if(!hit){q.err++;rec(c,false,ms);buzz();G.combo=0;$('gC').textContent='×1';drawGame([{...c,k:'no',t:'✕'}]);$('fbk').className='fbk no';$('fbk').innerHTML=`${pcName(pcOf(c))}<small>non è ${pcName(q.pc)}</small>`}
     return;
   }
   q.done=true;let ok=false,extra=[];
@@ -684,11 +694,11 @@ function answer(a,timeout){
   else if(a.c)ok=q.targets.some(c=>ck(c)===ck(a.c));
   const shown=q.type==='nome'?q.c:(ok?a.c:q.targets[0]);
   if(q.type==='nome'){if(a&&a.btn){a.btn.classList.add(ok?'ok':'no')}if(!ok){const b=$('ans').querySelector(`[data-p="${q.pc}"]`);b&&b.classList.add('ok')}
-    extra.push({...q.c,k:ok?'ok':'show',t:tr(spell(q.pc,'#'))});rec(q.c,ok,ms)}
+    extra.push({...q.c,k:ok?'ok':'show',t:tr(spell(q.pc))});rec(q.c,ok,ms)}
   else{
     const lab=q.type==='leggi'?tr(q.sp):tr(q.sp);
     if(ok){extra.push({...a.c,k:'ok',t:lab});if(q.type==='leggi')q.targets.filter(c=>ck(c)!==ck(a.c)).forEach(c=>extra.push({...c,k:'ghost',t:lab}));rec(a.c,true,ms)}
-    else{if(a&&a.c)extra.push({...a.c,k:'no',t:tr(SH[pcOf(a.c)])});q.targets.forEach(c=>extra.push({...c,k:'show',t:lab}));rec(q.c,false,ms)}
+    else{if(a&&a.c)extra.push({...a.c,k:'no',t:pcName(pcOf(a.c))});q.targets.forEach(c=>extra.push({...c,k:'show',t:lab}));rec(q.c,false,ms)}
   }
   if(ok)G.lastOk=midiOf(shown);
   finishQ(ok,ms,extra,a);
@@ -704,8 +714,8 @@ function finishQ(ok,ms,extra,a){
   $('gP').textContent=G.score.toLocaleString('it-IT');$('gC').textContent='×'+fmt(1+Math.min(3,Math.floor(G.combo/5))*0.5).replace(',0','');
   if(G.bpm)$('gBpm').textContent=G.bpm+' bpm';
   $('fbk').className='fbk '+(ok?'ok':'no');
-  const nm=q.type==='leggi'?`${tr(q.sp)} · ${where(q.targets[0])}${q.targets.length>1?` (o ${q.targets.length-1} altr${q.targets.length>2?'e':'a'})`:''}`:q.type==='ott'?'':tr(q.type==='nome'?spell(q.pc,'#'):q.sp);
-  $('fbk').innerHTML=ok?`+${pts}<small>${fmt(s)} s${G.combo>=5?' · '+G.combo+' di fila':''}</small>`:`${q.type==='ott'?'Tempo!':'No'}<small>${q.type==='trova'?`${nm} è al ${q.targets.map(c=>c.f===0?'tasto 0':'tasto '+c.f).join(' e ')}`:q.type==='nome'?`era ${pcShort(q.pc)}`:nm}</small>`;
+  const nm=q.type==='leggi'?`${tr(q.sp)} · ${where(q.targets[0])}${q.targets.length>1?` (o ${q.targets.length-1} altr${q.targets.length>2?'e':'a'})`:''}`:q.type==='ott'?'':tr(q.type==='nome'?spell(q.pc):q.sp);
+  $('fbk').innerHTML=ok?`+${pts}<small>${fmt(s)} s${G.combo>=5?' · '+G.combo+' di fila':''}</small>`:`${q.type==='ott'?'Tempo!':'No'}<small>${q.type==='trova'?`${nm} è al ${q.targets.map(c=>c.f===0?'tasto 0':'tasto '+c.f).join(' e ')}`:q.type==='nome'?`era ${pcName(q.pc)}`:nm}</small>`;
   if(q.type==='ott'&&ok)$('fbk').innerHTML=`+${pts}<small>${fmt(s)} s${q.err?'':' · nessun errore'}</small>`;
   if(q.type==='ott'&&!ok&&!extra.length)$('fbk').innerHTML=`Completata<small>con ${q.err} errori</small>`;
   if(q.cyc)$('dots').innerHTML=SNUM.map((n,i)=>`<i class="${i<q.cyc.s?'d':i===q.cyc.s?(ok?'d':'x'):''}"></i>`).join('');
@@ -720,7 +730,7 @@ function finish(){
   const rec0=st.best[S.id]||0,newRec=G.score>rec0&&S.id!=='free';
   if(S.id!=='free'){st.stars[S.id]=Math.max(st.stars[S.id]||0,stars);if(newRec)st.best[S.id]=G.score}
   const L0=xpLevel(st.xp);st.xp+=G.score;st.days[today()]=(st.days[today()]||0)+1;save();const L1=xpLevel(st.xp);
-  const desc=q=>q.type==='nome'?`${pcShort(q.pc)} · ${where(q.c)}`:q.type==='ott'?`ottave di ${pcShort(q.pc)}`:q.type==='leggi'?`${tr(q.sp)} <span class="pent">sul pentagramma </span>→ ${where(q.targets[0])}`:`${tr(q.sp)} · ${where(q.targets[0])}`;
+  const desc=q=>q.type==='nome'?`${pcName(q.pc)} · ${where(q.c)}`:q.type==='ott'?`ottave di ${pcName(q.pc)}`:q.type==='leggi'?`${tr(q.sp)} <span class="pent">sul pentagramma </span>→ ${where(q.targets[0])}`:`${tr(q.sp)} · ${where(q.targets[0])}`;
   const uniq=a=>[...new Map(a.map(x=>[desc(x),x])).keys()];
   const idx=[...STAGES,...SPEC].findIndex(x=>x.id===S.id),nx=STAGES[idx+1];
   $('res').innerHTML=`<h2>${stars===3?'Perfetto!':stars===2?'Ottimo!':stars===1?'Tappa superata':'Ancora un giro'}</h2>
@@ -730,7 +740,7 @@ function finish(){
    <div class="lists">${G.miss.length?`<div class="rlist"><b>Da ripassare</b><ul>${uniq(G.miss).slice(0,8).map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}
    ${G.slow.length?`<div class="rlist"><b>Giuste ma lente</b><ul>${uniq(G.slow.sort((a,b)=>b.s-a.s).map(x=>x.q)).slice(0,5).map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}</div></div>
    <p style="color:var(--bmute)">${stars<2?'Per due stelle: 90% di risposte giuste e un tempo medio entro '+fmt(per*1.5)+' s.':stars<3?'Per tre stelle: 95% sotto i '+fmt(per)+' s.':'Passa alla tappa successiva o rigioca per battere il record.'}</p>
-   <div class="rbtn"><button class="cta" id="again">↻ Rigioca</button>${nx&&S.id!=='free'?`<button class="ghost" data-go="${nx.id}">Prossima: ${nx.t}</button>`:''}<button class="ghost" id="back">Percorso</button></div>`;
+   <div class="rbtn"><button class="cta" id="again">↻ Rigioca</button>${nx&&S.id!=='free'?`<button class="ghost" data-go="${nx.id}">Prossima: ${loc(nx.t)}</button>`:''}<button class="ghost" id="back">Percorso</button></div>`;
   const S0=S;G=null;$('gameV').hidden=true;$('resV').hidden=false;window.scrollTo(0,0);
   $('again').onclick=()=>start(S0);$('back').onclick=quit;
 }

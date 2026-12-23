@@ -120,12 +120,12 @@ main h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
 <div class="grp keep" id="arG"><span>Frecce</span><div class="seg" id="ar"></div></div>
 <div class="grp"><span>Mostra</span><div class="seg" id="cols"></div></div>
 <div class="grp keep"><span>Etichette</span><div class="seg" id="lab"></div></div>
-<div class="grp"><span>Nomi</span><div class="seg" id="nm"></div></div>
+<div class="grp keep"><span>Nomi</span><div class="seg" id="nm"></div></div>
 <div class="grp keep"><span>Scorrimento</span><div class="seg"><button type="button" id="play" class="playb">▶ Scorri</button></div></div>
 <div class="grp keep"><span>Tempo <b id="bpmv"></b> bpm</span><input type="range" id="bpm" min="1" max="240" step="1" aria-label="Tempo in bpm"></div>
 <div class="grp keep"><span>Battiti per accordo</span><div class="seg" id="bpc"></div></div>
 <div class="grp"><span>Direzione</span><div class="seg" id="rdir"></div></div>
-<label class="tg keep"><input type="checkbox" id="met"> Metronomo</label>
+<div class="grp keep"><span>Suono (metronomo)</span><div class="seg" id="snds"></div></div>
 <div class="grp"><span>&nbsp;</span><button type="button" id="fs" style="background:#3d2a20;color:#f6efe7;padding:0 12px">⛶ Solo manici</button></div>
 </div>
 <div class="msg" id="msg"></div>
@@ -137,6 +137,7 @@ main h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
 <div id="roll" hidden role="dialog" aria-label="Scorrimento a tempo">
 <div class="rbar"><b id="rc">–</b><span id="rd"></span><span id="rn"></span>
 <span><button type="button" id="rm" aria-label="Più lento">−</button> <b id="rbpm"></b> bpm <button type="button" id="rp" aria-label="Più veloce">+</button></span>
+<button type="button" id="rsnd"></button>
 <button type="button" id="rdirb"></button>
 <button type="button" class="stop" id="rstop">■ Stop</button></div>
 <div id="rv"><div id="rslot"></div><div class="wrap" id="rs"></div></div>
@@ -270,7 +271,7 @@ const chordName=c=>rootName(c)+c.sym.replace(/b(?=\d)/g,'♭').replace(/#(?=\d)/
 function spell(c,pc,lab){ // nome della nota dato il grado
   let n=parseInt(lab.replace(/[^0-9]/g,''))||1;while(n>7)n-=7;
   const li=(c.li+n-1)%7;let d=mod(pc-NAT[li]);if(d>6)d-=12;
-  if(Math.abs(d)>2){const sh=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][pc];return st.nm==='it'?IT[sh[0]]+sh.slice(1):sh}
+  if(Math.abs(d)>2){const sh=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][pc];return st.nm==='it'?IT[sh[0]]+sh.slice(1):sh}
   return (st.nm==='it'?IT[LET[li]]:LET[li])+accS(d);
 }
 
@@ -467,6 +468,10 @@ function seg(id,opts,key,multi){
     if(multi){st[key]=st[key].includes(v)?st[key].filter(x=>x!==v):[...st[key],v];if(!st[key].length)st[key]=[v];st[key]=['scale','tri','sev'].filter(x=>st[key].includes(x))}
     else st[key]=typeof st[key]==='number'?+v:v;save();render()};
 }
+function sndUI(){
+  $('snds').innerHTML=[[1,'🔊 Sì'],[0,'🔇 No']].map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${!!v===!!st.met}">${t}</button>`).join('');
+  $('rsnd').textContent=st.met?'🔊 Suono':'🔇 Muto';$('rsnd').setAttribute('aria-pressed',String(!!st.met));
+}
 function controls(){
   $('seq').value!==st.seq&&document.activeElement!==$('seq')&&($('seq').value=st.seq);
   $('pre').innerHTML='<option value="">Scegli…</option>'+PRE.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
@@ -482,7 +487,7 @@ function controls(){
   seg('nm',[['en','C D E'],['it','Do Re Mi']],'nm');
   seg('bpc',[[1,'1'],[2,'2'],[4,'4'],[8,'8']],'bpc');
   seg('rdir',[['top','Dall\'alto'],['bot','Dal basso']],'dir');
-  $('bpm').value=st.bpm;$('bpmv').textContent=st.bpm;$('met').checked=st.met;
+  $('bpm').value=st.bpm;$('bpmv').textContent=st.bpm;sndUI();
   const fw=st.ar==='fw';
   $('leg').innerHTML=st.vl==='on'?(fw?`<span><i style="background:var(--com)"></i>Resta nell'accordo dopo</span><span><i style="background:var(--mov)"></i>Si sposta</span>${st.ar!=='no'?`<span><i style="border:1.6px dashed #ffb35c;width:12px;height:12px"></i>Dove andrà nell'accordo dopo (freccia)</span>`:''}<span>Bordo bianco = fondamentale · l'ultimo accordo va verso il primo (giro)</span>`
       :`<span><i style="background:var(--com)"></i>In comune con l'accordo prima</span><span><i style="background:var(--mov)"></i>Nota nuova</span>${st.ar==='bk'?`<span><i style="border:1.6px dashed #ffb35c;width:12px;height:12px"></i>Dov'era la voce che si sposta → freccia verso dove va</span>`:''}<span>Bordo bianco = fondamentale · il primo accordo si confronta con l'ultimo (giro)</span>`)
@@ -570,7 +575,8 @@ $('play').onclick=()=>pl?stopP():startP();$('rstop').onclick=stopP;
 const stp=()=>st.bpm<=20?1:st.bpm<=60?2:4;$('rm').onclick=()=>setBpm(st.bpm-stp());$('rp').onclick=()=>setBpm(st.bpm+stp());
 $('rdirb').onclick=()=>{st.dir=st.dir==='bot'?'top':'bot';save();controls();if(pl){layoutRoll();pl.k=null}rollUI()};
 $('bpm').oninput=e=>setBpm(+e.target.value);
-$('met').onchange=e=>{st.met=e.target.checked;save()};
+$('rsnd').onclick=()=>{st.met=!st.met;save();sndUI()};
+$('snds').onclick=e=>{const b=e.target.closest('button');if(b){st.met=b.dataset.v==='1';save();sndUI()}};
 document.addEventListener('keydown',e=>{if(e.key===' '&&!e.target.closest('input,select,button')){e.preventDefault();$('play').click()}if(e.key==='Escape')stopP()});
 window.addEventListener('resize',()=>{if(pl){setTimeout(()=>{if(pl){layoutRoll();pl.k=null}},200)}});
 

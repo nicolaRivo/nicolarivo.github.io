@@ -140,7 +140,8 @@ main h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
 <div class="grp" id="triG"><span>Triangolo: da solo</span><div class="seg"><span class="seg" id="apex"></span><span class="seg" id="apexAt"></span></div></div>
 <div class="grp" id="rotG"><span>Sposta manici</span><div class="seg"><button type="button" class="rotb" id="rot">↻ Ruota</button><button type="button" class="rotb" id="vtx">▲ Vertice</button></div></div>
 <div class="grp keep"><span>Etichette</span><div class="seg" id="lab"></div></div>
-<div class="grp"><span>Nomi</span><div class="seg" id="nm"></div></div>
+<div class="grp keep"><span>Nomi</span><div class="seg" id="nm"></div></div>
+<div class="grp keep"><span>Suono</span><div class="seg" id="aud"></div></div>
 </div></section>
 
 <section class="board band"><div class="wrap">
@@ -161,7 +162,7 @@ main h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
 <div class="grp"><span>Direzione</span><div class="seg" id="dir"></div></div>
 <div class="grp"><span>Tempo <b class="bpm" id="bpmv"></b> bpm</span><input type="range" id="bpm" min="40" max="220" step="1"></div>
 <div class="grp"><span>Note per battito</span><div class="seg" id="sub"></div></div>
-<label class="tg"><input type="checkbox" id="snd"> Suono</label>
+<label class="tg"><input type="checkbox" id="snd"> Note</label>
 <label class="tg"><input type="checkbox" id="met"> Metronomo</label>
 <label class="tg"><input type="checkbox" id="loop"> Ripeti</label>
 <button class="ghost" id="fs">⛶ Solo manici a schermo intero</button>
@@ -271,7 +272,7 @@ arp:[
 "E12/1 E15/4 A13/2 A15/4 D14/3 G12/1 G15/4 B13/2 e12/1 e15/4"]}};
 
 const TYPES={maj:{n:'Maggiore',iv:{0:'1',2:'2',4:'3',5:'4',7:'5',9:'6',11:'7'},tri:[0,4,7],arp:[0,4,7,11],arpN:'Arpeggio maj7',scN:'Scala maggiore',keys:['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B']},
-min:{n:'Minore',iv:{0:'1',2:'2',3:'♭3',5:'4',7:'5',9:'6',10:'♭7'},tri:[0,3,7],arp:[0,3,7,10],arpN:'Arpeggio m7',scN:'Scala minore (dorica)',keys:['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B']},
+min:{n:'Minore',iv:{0:'1',2:'2',3:'♭3',5:'4',7:'5',9:'6',10:'♭7'},tri:[0,3,7],arp:[0,3,7,10],arpN:'Arpeggio m7',scN:'Scala minore (dorica)',keys:['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B']},
 dom:{n:'Dominante',iv:{0:'1',2:'2',4:'3',5:'4',7:'5',9:'6',10:'♭7'},tri:[0,4,7],arp:[0,4,7,10],arpN:'Arpeggio 7',scN:'Scala dominante (misolidia)',keys:['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B']}};
 const KINDS={scale:'Scala',triad:'Triade',arp:'Arpeggio'};
 const PC=['#d1495b','#e8871e','#2a9d8f','#3a6ea5','#8e5aa8'];
@@ -280,12 +281,14 @@ const IT={C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'};
 const parse=s=>s.split(' ').map(t=>{const m=t.match(/^([EADGBe])(\d+)\/(\d)$/);return{s:S.indexOf(m[1]),f:+m[2],fi:+m[3]}});
 const book=(t,k)=>(BOOK[t][k]||BOOK.maj[k]).map(parse); // triade dominante = triade maggiore
 
-let st={key:0,type:'maj',kind:'scale',view:'all',neck:'oct',pos:[1,1,1,1,1],one:0,oct:0,lab:'deg',nm:'en',dir:'ud',bpm:72,sub:2,snd:true,met:false,loop:true};
+let st={key:0,type:'maj',kind:'scale',view:'all',neck:'oct',pos:[1,1,1,1,1],one:0,oct:0,lab:'deg',nm:'en',dir:'ud',bpm:72,sub:2,aud:1,snd:true,met:false,loop:true};
 try{Object.assign(st,JSON.parse(localStorage.getItem('scaleMan')||'{}'))}catch(e){}
 if(!Array.isArray(st.kinds))st.kinds=st.kind==='stack'?['scale','triad','arp']:[st.kind||'scale'];
 if(st.crop===undefined)st.crop=0;if(st.op===undefined)st.op=1;if(!st.apex)st.apex='scale';if(!st.apexAt)st.apexAt='top';
 const save=()=>{try{localStorage.setItem('scaleMan',JSON.stringify(st))}catch(e){}};
 
+// nelle frasi: Do/Re/Mi… diventano C/D/E… se i nomi sono anglosassoni ("La" articolo resta com'è)
+const loc=s=>st.nm==='it'?s:s.replace(/(?<![\p{L}])(Do|Re|Mi|Fa|Sol|La|Si)(?![\p{L}])(?! (?:stessa|posizione|scala))/gu,m=>({Do:'C',Re:'D',Mi:'E',Fa:'F',Sol:'G',La:'A',Si:'B'})[m]);
 // ortografia delle note
 const LET='CDEFGAB',NAT=[0,2,4,5,7,9,11];
 function spell(pc){ // pc relativo al root
@@ -348,6 +351,7 @@ function controls(){
   seg('neck',[['oct','Fino al 12° (senza doppioni)'],['full','Intero']],'neck',stop);
   seg('lab',[['deg','Gradi'],['note','Note'],['fin','Dita'],['none','Vuote']],'lab');
   seg('nm',[['en','C D E'],['it','Do Re Mi']],'nm');
+  seg('aud',[[1,'🔊 Sì'],[0,'🔇 No']],'aud');
   seg('dir',[['u','Sale'],['d','Scende'],['ud','Sale e scende']],'dir',stop);
   seg('sub',[[1,'1'],[2,'2'],[3,'3'],[4,'4']],'sub');
   $('poslab').textContent=st.view==='all'?'Posizioni visibili':'Posizione';
@@ -502,11 +506,11 @@ function checks(){
   }
   $('checks').innerHTML=[
     `<li>${bad?`<span class="bad">${bad} note fuori teoria</span>: ${out.join(', ')}`:`<span class="ok">Tutte le ${tot} note dei 40 diagrammi</span> corrispondono alla teoria (C, accordatura standard).`}</li>`,
-    `<li>La <b>scala minore</b> del libro è la <b>dorica</b> (con 6 naturale, La in C), non la minore naturale. È la scelta tipica dei libri jazz per gli accordi m7.</li>`,
+    `<li>La <b>scala minore</b> del libro è la <b>dorica</b> (con 6 naturale, ${loc('La')} in C), non la minore naturale. È la scelta tipica dei libri jazz per gli accordi m7.</li>`,
     `<li>La <b>scala dominante</b> è la <b>misolidia</b> (1 2 3 4 5 6 ♭7), cioè la maggiore con la settima bemolle.</li>`,
     `<li>Il libro non ha una triade dominante: per <b>Dominante → Triade</b> qui vedi la triade maggiore, che è la stessa (1 3 5).</li>`,
-    `<li>Arpeggio C7, posizione 4: il libro segna come fondamentale il Mi sulla corda di Re al 14° tasto, ma è la terza. Qui le fondamentali sono calcolate dalla teoria, quindi quella nota non è evidenziata.</li>`,
-    `<li>Le finestre di posizione e le diteggiature (anche le estensioni, come il mignolo al 7° tasto sul Mi cantino in posizione 1) sono quelle del libro, spostate per ogni tonalità; se una forma esce dal manico (oltre il 22° tasto) viene suonata un'ottava sotto.</li>`
+    `<li>Arpeggio C7, posizione 4: il libro segna come fondamentale il ${loc('Mi')} sulla corda di ${loc('Re')} al 14° tasto, ma è la terza. Qui le fondamentali sono calcolate dalla teoria, quindi quella nota non è evidenziata.</li>`,
+    `<li>Le finestre di posizione e le diteggiature (anche le estensioni, come il mignolo al 7° tasto sul ${loc('Mi')} cantino in posizione 1) sono quelle del libro, spostate per ogni tonalità; se una forma esce dal manico (oltre il 22° tasto) viene suonata un'ottava sotto.</li>`
   ].join('');
 }
 
@@ -517,7 +521,7 @@ function info(){
   $('nProg').textContent=n?(cur.boards.length>1?kindName(n.k)+' · ':'')+(st.view==='all'?`Pos. ${n.pi+1} · `:'')+`${cur.idx+1}/${cur.seq.length}`:`${cur.seq.length} note`;
 }
 function render(){
-  controls();
+  controls();checks();if(render.nm!==undefined&&render.nm!==st.nm)quizNames();render.nm=st.nm;
   const ks=Object.keys(KINDS).filter(k=>st.kinds.includes(k));
   cur.boards=ks.map(k=>({k,...compute(k)}));cur.seq=cur.boards.flatMap(b=>b.seq);if(cur.idx>=cur.seq.length)cur.idx=-1;
   const c=cur.boards[0];document.body.classList.toggle('stk',ks.length>1);
@@ -537,8 +541,8 @@ function pluck(midi){
   for(let i=0;i<len;i++){const v=ring[p];const nv=damp*0.5*(v+ring[(p+1)%N]);ring[p]=nv;d[i]=v*0.5;p=(p+1)%N}
   return bufs[midi]=b;
 }
-function playNote(midi,t){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=pluck(midi);g.gain.value=0.7;s.connect(g).connect(ac.destination);s.start(t)}
-function click(t,acc){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=acc?1600:1100;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(acc?0.5:0.3,t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.06)}
+function playNote(midi,t){if(!st.aud)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=pluck(midi);g.gain.value=0.7;s.connect(g).connect(ac.destination);s.start(t)}
+function click(t,acc){if(!st.aud)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=acc?1600:1100;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(acc?0.5:0.3,t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.06)}
 function schedule(){
   const dt=60/st.bpm/st.sub;
   while(running&&nextT<ac.currentTime+0.12){
@@ -583,12 +587,12 @@ $('fs').onclick=focusOn;$('fxx').onclick=focusOff;$('fxp').onclick=()=>$('play')
 let wasFs=false;document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)wasFs=true;else if(wasFs){wasFs=false;focusOff()}draw()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')focusOff()});
 // ---------- QUIZ ----------
+let quizNames=()=>{};
 {
-const SH=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],FL=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const PCN=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B']; // tutti bemolli tranne il Fa♯
 const NATP=[0,2,4,5,7,9,11];
 const tr=n=>st.nm==='it'?IT[n[0]]+n.slice(1):n;
-const pcName=(pc,flat)=>tr((flat?FL:SH)[pc]);
-const pcBoth=pc=>NATP.includes(pc)?tr(SH[pc]):tr(SH[pc])+'/'+tr(FL[pc]);
+const pcName=pc=>tr(PCN[pc]);
 const SNAME=['Mi basso','La','Re','Sol','Si','Mi cantino'];
 let q=Object.assign({m:'find',str:[1,1,0,0,0,0],acc:'nat',fr:12,tgt:2},st.q||{});
 let qstat={};try{qstat=JSON.parse(localStorage.getItem('scaleQuizStats')||'{}')}catch(e){}
@@ -598,7 +602,7 @@ const PLAN=[
  ['2 · Re e Sol',{m:'find',str:[0,0,1,1,0,0],acc:'nat',tgt:0}],
  ['3 · Si e Mi cantino',{m:'find',str:[0,0,0,0,1,1],acc:'nat',tgt:0}],
  ['4 · Ottave',{m:'all',str:[1,1,1,1,1,1],acc:'nat',tgt:0}],
- ['5 · Diesis e bemolle',{m:'find',str:[1,1,1,1,1,1],acc:'all',tgt:3}],
+ ['5 · Alterazioni',{m:'find',str:[1,1,1,1,1,1],acc:'all',tgt:3}],
  ['6 · Una nota ovunque',{m:'all',str:[1,1,1,1,1,1],acc:'all',tgt:3}],
  ['7 · Sfida 2 secondi',{m:'name',str:[1,1,1,1,1,1],acc:'all',tgt:2}],
  ['Bonus · Gradi',{m:'deg',str:[1,1,1,1,1,1],acc:'nat',tgt:3}]];
@@ -611,7 +615,7 @@ const pcAt=(s,f)=>(OPEN[s]+f)%12;
 function qseg(id,opts,get,set){const el=$(id);el.innerHTML=opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${get(v)}">${t}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);qsave();qctl();next()}}
 function qctl(){
-  $('qplan').innerHTML=PLAN.map(([t],i)=>`<button type="button" data-v="${i}">${t}</button>`).join('');
+  $('qplan').innerHTML=PLAN.map(([t],i)=>`<button type="button" data-v="${i}">${loc(t)}</button>`).join('');
   $('qplan').onclick=e=>{const b=e.target.closest('button');if(!b)return;Object.assign(q,PLAN[+b.dataset.v][1]);qsave();qctl();next()};
   qseg('qm',MODES,v=>q.m===v,v=>q.m=v);
   qseg('qs',[5,4,3,2,1,0].map(i=>[i,S[i]]),v=>!!q.str[+v],v=>{q.str[+v]=q.str[+v]?0:1;if(!q.str.some(Boolean))q.str[+v]=1});
@@ -623,19 +627,19 @@ function next(){
   lock=false;marks=[];const S2=strs(),P=pcs();let c;
   const prev=cur2&&cur2.key;
   for(let k=0;k<20;k++){
-    if(q.m==='find'){const s=rnd(S2),pc=rnd(P);c={s,pc,flat:Math.random()<.5,key:s+'_'+pc,targets:[]};for(let f=0;f<=q.fr;f++)if(pcAt(s,f)===pc)c.targets.push([s,f])}
-    else if(q.m==='all'){const pc=rnd(P);c={pc,flat:Math.random()<.5,key:'a'+pc,targets:[],found:[]};S2.forEach(s=>{for(let f=0;f<=q.fr;f++)if(pcAt(s,f)===pc)c.targets.push([s,f])})}
+    if(q.m==='find'){const s=rnd(S2),pc=rnd(P);c={s,pc,key:s+'_'+pc,targets:[]};for(let f=0;f<=q.fr;f++)if(pcAt(s,f)===pc)c.targets.push([s,f])}
+    else if(q.m==='all'){const pc=rnd(P);c={pc,key:'a'+pc,targets:[],found:[]};S2.forEach(s=>{for(let f=0;f<=q.fr;f++)if(pcAt(s,f)===pc)c.targets.push([s,f])})}
     else{const cells=[];S2.forEach(s=>{for(let f=0;f<=q.fr;f++)if(P.includes(pcAt(s,f)))cells.push([s,f])});const [s,f]=rnd(cells);c={s,f,pc:pcAt(s,f),key:s+'_'+f};
       if(q.m==='deg'){const d=rnd([0,4,7]);c.deg=d;c.root=(c.pc-d+12)%12;c.key+='_'+c.root}}
     if(c.key!==prev&&(!c.targets||c.targets.length))break;
   }
   cur2=c;
-  const P2=c.flat?pcName(c.pc,true):pcName(c.pc,false);
-  if(q.m==='find')$('qp').innerHTML=`Trova <b>${P2}</b> sulla corda di <b>${SNAME[c.s]}</b>`;
+  const P2=pcName(c.pc);
+  if(q.m==='find')$('qp').innerHTML=`Trova <b>${P2}</b> sulla corda di <b>${loc(SNAME[c.s])}</b>`;
   else if(q.m==='all')$('qp').innerHTML=`Trova tutti i <b>${P2}</b> <small style="font-size:.6em;color:#cbb9a8">(${c.targets.length} sulle corde scelte)</small>`;
   else if(q.m==='name')$('qp').innerHTML=`Che nota è quella evidenziata?`;
-  else $('qp').innerHTML=`In <b>${pcName(c.root,[5,10,3,8,1].includes(c.root))} maggiore</b>, la nota evidenziata è…`;
-  const opts=q.m==='name'?pcs().map(pc=>[pc,pcBoth(pc)]):q.m==='deg'?[[0,'Fondamentale'],[4,'Terza'],[7,'Quinta']]:[];
+  else $('qp').innerHTML=`In <b>${pcName(c.root)} maggiore</b>, la nota evidenziata è…`;
+  const opts=q.m==='name'?pcs().map(pc=>[pc,pcName(pc)]):q.m==='deg'?[[0,'Fondamentale'],[4,'Terza'],[7,'Quinta']]:[];
   $('qans').innerHTML=opts.map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('');
   $('qans').hidden=!opts.length;
   t0=performance.now();clearInterval(tick);tick=setInterval(()=>{if(!lock)$('qtm').textContent=fmt((performance.now()-t0)/1000)},100);
@@ -656,7 +660,7 @@ function qscore(){
   $('qsc').innerHTML=`Giuste <b>${score.ok}/${score.tot}</b> · Serie <b>${score.streak}</b> · Media <b>${score.n?fmt(score.sum/score.n):'–'}</b> · Migliore <b>${score.best!==null?fmt(score.best):'–'}</b>`;
   $('qst').innerHTML=pcs().map(pc=>{const s=qstat[pc];const a=s&&s.n?s.t/s.n:null;const tg=q.tgt||2;
     const c=a===null?'':a<=tg&&(!s.e||s.e<=s.n/4)?'g':a<=tg*2?'y':'r';
-    return `<div class="${c}"><b>${pcBoth(pc)}</b>${a===null?'–':fmt(a)}${s&&s.e?` · ${s.e}✗`:''}</div>`}).join('');
+    return `<div class="${c}"><b>${pcName(pc)}</b>${a===null?'–':fmt(a)}${s&&s.e?` · ${s.e}✗`:''}</div>`}).join('');
 }
 function sndAt(s,f){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(st.snd)playNote(OPEN[s]+f,ac.currentTime+0.01)}catch(e){}}
 function qclick(s,f){
@@ -701,16 +705,17 @@ function qdraw(){
   if(cur2&&(q.m==='name'||q.m==='deg')&&!marks.length)o+=`<circle cx="${NX(cur2.f)}" cy="${Y(cur2.s)}" r="${R+2}" fill="#ffb35c" stroke="#fff" stroke-width="3"/><text x="${NX(cur2.f)}" y="${Y(cur2.s)+5}" text-anchor="middle" font-weight="800" font-size="14" fill="#2b1a12">?</text>`;
   marks.forEach(m=>{const cx=NX(m.f),cy=Y(m.s),col=m.c==='ok'?'#2a9d8f':m.c==='no'?'#d1495b':'none';
     o+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${m.c==='show'?'#fbf7f2':col}" stroke="${m.c==='show'?'#2a9d8f':'#fff'}" stroke-width="${m.c==='show'?3:2}"/>`;
-    o+=`<text x="${cx}" y="${cy+4.5}" text-anchor="middle" font-weight="700" font-size="${Math.min(13,R*0.8)}" fill="${m.c==='show'?'#1a1613':'#fff'}">${pcName(pcAt(m.s,m.f),cur2&&cur2.flat)}</text>`});
+    o+=`<text x="${cx}" y="${cy+4.5}" text-anchor="middle" font-weight="700" font-size="${Math.min(13,R*0.8)}" fill="${m.c==='show'?'#1a1613':'#fff'}">${pcName(pcAt(m.s,m.f))}</text>`});
   svg.innerHTML=o;
 }
 $('qfb').addEventListener('click',e=>{const r=e.target.closest('.qc');if(r)qclick(+r.dataset.s,+r.dataset.f)});
 const qro=new ResizeObserver(()=>qdraw());qro.observe($('qfbw'));
 qctl();next();qscore();
+quizNames=()=>{qctl();next();qscore()};
 }
 const ro=new ResizeObserver(()=>draw());
 window.addEventListener('resize',()=>draw());ro.observe($('fbw'));
-checks();render();
+render();
 }
 </script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
