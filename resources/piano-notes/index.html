@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Le note del piano</title>
+<meta name="theme-color" content="#1f2c5c">
+<link rel="stylesheet" href="fonts.css">
+<link rel="manifest" href="/resources/piano-notes/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/resources/piano-notes/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/resources/piano-notes/favicon-32.png">
+<link rel="icon" href="/resources/piano-notes/icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Le note">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#11141f);--ink:light-dark(#1a2140,#eceffa);--mute:light-dark(#565e7d,#a6aeca);
+--soft:light-dark(#eef1fa,#1c2133);--line:light-dark(#ccd3e8,#343c57);
+--band:#1f2c5c;--band2:#31407a;--bandink:#fff;--bmute:#c5cef0;
+--gold:#f6b93b;--goldink:#1a2140;--ok:#1c7c54;--no:#b93a4b;--oksoft:light-dark(#dff3e9,#163a2b);--nosoft:light-dark(#fbe5e8,#43202a)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.45 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;border:0;border-radius:14px;cursor:pointer;min-height:52px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,summary:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+.cta{display:block;width:100%;background:var(--gold);color:var(--goldink);font:800 23px/1.2 Archivo,Inter,sans-serif;padding:18px 20px;min-height:68px}
+.sec{background:var(--soft);font-weight:600;padding:12px 20px;width:100%}
+/* casa */
+header{background:var(--band);color:var(--bandink);padding-top:calc(22px + env(safe-area-inset-top));padding-bottom:26px}
+header h1{font-size:34px;font-weight:800}
+.oggi{margin:8px 0 18px;color:var(--bmute)}
+.gbar{height:12px;border-radius:6px;background:var(--band2);overflow:hidden;margin:0 0 18px}
+.gbar i{display:block;height:100%;background:var(--gold);width:0}
+main{padding-top:26px;padding-bottom:60px}
+main h2{font-size:25px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:17px}
+section+section{margin-top:38px}
+.foglio{background:#fff;border-radius:16px;border:1px solid var(--line)}
+.foglio svg{display:block;width:100%;height:auto}
+#sett{margin-top:12px;display:block;width:100%;padding:6px 8px;color:#1a2140}
+.fatti{display:flex;margin-top:14px;gap:10px}
+.fatti div{flex:1;border-top:3px solid var(--line);padding-top:8px;font-size:16px;color:var(--mute);line-height:1.25}
+.fatti b{display:block;font:800 26px/1.1 Archivo,Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+#tappe{list-style:none;margin:14px 0 0;padding:0}
+#tappe button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border-radius:0;border-top:1px solid var(--line);padding:12px 4px;min-height:68px}
+#tappe .n{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 19px Archivo,Inter,sans-serif;background:var(--soft);color:var(--mute)}
+#tappe .fatta .n{background:var(--ok);color:#fff}#tappe .ora .n{background:var(--gold);color:var(--goldink)}
+#tappe .x{flex:1;line-height:1.25}#tappe .x small{display:block;color:var(--mute);font-size:16px}
+#tappe .poi b{font-weight:600;color:var(--mute)}
+.stelle{flex:none;font-size:20px;letter-spacing:1px;color:light-dark(#a86a00,#f6b93b)}.stelle i{font-style:normal;color:var(--line)}
+.opz{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:10px 4px;min-height:64px;cursor:pointer}
+.opz input{width:28px;height:28px;accent-color:var(--band2);flex:none}
+.opzioni{margin-top:12px}
+.crediti a{color:inherit}.crediti{color:var(--mute);font-size:15px;margin-top:22px}
+dialog{border:0;border-radius:20px;padding:24px;max-width:min(440px,calc(100vw - 32px));width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0b1026b0}
+dialog h2{font-size:25px}dialog p{margin:10px 0 18px}dialog button{margin-top:10px}
+/* gioco */
+#gioco{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.cima{display:flex;align-items:center;gap:14px}
+#esci{flex:none;width:52px;background:var(--soft);font-size:21px}
+.cima .gbar{flex:1;margin:0;background:var(--soft)}
+#punti{flex:none;font:800 21px Archivo,Inter,sans-serif;min-width:62px;text-align:right;font-variant-numeric:tabular-nums}
+#dom{font-size:29px;font-weight:800;text-align:center;margin:12px 0 4px}
+#aiuto{text-align:center;color:var(--mute);min-height:28px;line-height:1.35}
+#figura .foglio:has(+.tw){max-width:min(100%,38vh)}#figura .foglio+.tw .tast{height:clamp(120px,22vh,190px)}
+#figura{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:8px 0}
+#figura .foglio{max-width:330px;width:100%;margin:0 auto}
+.tast{position:relative;height:clamp(140px,27vh,210px);display:flex;border-top:8px solid var(--band);border-radius:6px 6px 0 0;user-select:none;-webkit-user-select:none}
+.tast button{min-height:0;padding:0 0 8px;display:flex;align-items:flex-end;justify-content:center;font-weight:700;font-size:16px;line-height:1.1}
+.tast .b{flex:1;background:#fff;color:#1a2140;border:1px solid #98a1c0;border-top:0;border-radius:0 0 8px 8px}
+.tast .n{position:absolute;top:0;height:61%;background:#191d2e;color:#fff;border-radius:0 0 6px 6px;font-size:14px;z-index:1}
+.tast .q{background:var(--gold);color:var(--goldink)}
+.tast .ok{background:var(--ok);color:#fff}.tast .no{background:var(--no);color:#fff}
+.tast .dc::after{content:"";position:absolute;bottom:-13px;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.tast .b{position:relative}
+.legdc{font-size:15px;color:var(--mute);text-align:center;margin-top:6px}
+.legdc::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gold);margin-right:6px}
+#risp{display:grid;grid-template-columns:repeat(12,1fr);gap:9px}
+#risp button{grid-column:span 3;background:var(--soft);border:2px solid var(--line);font:700 22px/1.1 Archivo,Inter,sans-serif;min-height:66px;padding:4px}
+#risp.tre button{grid-column:span 4}
+#risp.sette button:nth-child(n+5){grid-column:span 4}
+#risp.cinque button:nth-child(-n+3){grid-column:span 4}#risp.cinque button:nth-child(n+4){grid-column:span 6}
+#risp button small{display:block;font:600 14px Inter,sans-serif;color:var(--mute)}
+#risp .ok{background:var(--ok);border-color:var(--ok);color:#fff}#risp .no{background:var(--no);border-color:var(--no);color:#fff}
+#risp .ok small,#risp .no small{color:#fff}
+#esito{min-height:54px;margin-top:10px}
+#esito>div{border-radius:16px;padding:13px 16px}
+#esito .si{background:var(--oksoft);font-weight:700;text-align:center}
+#esito .sbagliato{background:var(--nosoft)}#esito .sbagliato .cta{margin-top:12px;min-height:58px;padding:12px}
+.carta{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center}
+.carta h2{font-size:33px;font-weight:800}
+.carta .big{font-size:52px;letter-spacing:6px;line-height:1}
+.carta .foglio{padding:6px 8px}
+.carta .fatti{text-align:left;margin:4px 0}
+.ripassa{background:var(--soft);border-radius:16px;padding:14px 18px;text-align:left}
+@keyframes su{from{transform:translateY(8px);opacity:0}}
+.carta>*{animation:su .35s ease-out backwards}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(orientation:landscape) and (max-height:500px){#dom{margin:4px 0 0;font-size:24px}#figura{flex-direction:row;align-items:center;padding:6px 0}#figura .tw{flex:1.6}#figura .foglio{flex:1}#figura .foglio svg{max-height:38vh}.tast{height:38vh}#risp button,#risp.tre button,#risp.sette button:nth-child(n),#risp.cinque button:nth-child(n){grid-column:auto;min-height:52px}#risp{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}#gioco,#gioco.wrap{max-width:900px}}
+</style>
+</head>
+<body>
+<div id="casa">
+<header><div class="wrap">
+<h1>Le note del piano</h1>
+<p class="oggi" id="oggi"></p>
+<div class="gbar" id="casaBar"><i></i></div>
+<button class="cta" id="via"></button>
+</div></header>
+<main class="wrap">
+<section>
+<h2>La scala della settimana</h2>
+<p class="sub">Ogni giorno completato accende una nota. Con sette giorni suoni la scala intera.</p>
+<button class="foglio" id="sett" aria-label="Ascolta le note di questa settimana"></button>
+<div class="fatti" id="numeri"></div>
+</section>
+<section>
+<h2>Il percorso</h2>
+<p class="sub">Le stelle crescono se ricordi le note anche nei giorni dopo.</p>
+<ol id="tappe"></ol>
+</section>
+<section>
+<h2>Opzioni</h2>
+<div class="opzioni">
+<label class="opz"><span>Suono</span><input type="checkbox" id="oSuono"></label>
+<label class="opz"><span>Mostra anche le sigle americane (C, D, E)</span><input type="checkbox" id="oSigle"></label>
+</div>
+<button class="sec" id="reset">Ricomincia da capo</button>
+<p class="crediti">I progressi restano solo su questo dispositivo. Suono: Salamander Grand Piano di Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, adattato.</p>
+</section>
+</main>
+</div>
+<div id="gioco" class="wrap" hidden>
+<div class="cima"><button id="esci" aria-label="Esci: i progressi restano salvati">✕</button><div class="gbar" role="progressbar" aria-label="Tempo di oggi" aria-valuemin="0" aria-valuemax="100" id="gBar"><i></i></div><div id="punti" aria-label="Punti">0</div></div>
+<div id="campo" style="display:contents"></div>
+</div>
+<dialog id="dlg" aria-labelledby="dlgT"></dialog>
+<script>
+{
+// Glifi: font Bravura (Steinberg, SIL Open Font License)
+const GL={sol:"M376 415C374 427 376 428 382 434C490 535 572 662 572 815C572 902 548 988 507 1048C492 1070 466 1098 455 1098C441 1098 410 1072 390 1050C316 968 292 843 292 739C292 681 299 616 306 575C308 563 309 561 297 551C153 432 0 289 0 87C0 -87 119 -252 364 -252C387 -252 413 -250 433 -246C444 -244 446 -243 448 -255C460 -322 475 -409 475 -456C475 -604 375 -622 316 -622C262 -622 236 -606 236 -593C236 -586 245 -583 268 -576C299 -567 335 -540 335 -482C335 -427 300 -380 239 -380C172 -380 132 -433 132 -495C132 -560 171 -658 322 -658C389 -658 519 -628 519 -458C519 -401 501 -306 490 -244C488 -232 489 -233 503 -227C604 -187 671 -102 671 11C671 139 577 252 430 252C404 252 404 252 401 270ZM470 943C503 943 530 916 530 861C530 750 435 660 356 591C349 585 345 586 343 599C339 625 337 659 337 691C337 847 409 943 470 943ZM361 262C364 243 364 244 346 238C258 208 201 129 201 44C201 -46 248 -110 316 -133C324 -136 336 -139 343 -139C351 -139 355 -134 355 -128C355 -121 347 -118 340 -115C298 -97 268 -54 268 -8C268 49 307 92 368 109C384 113 386 112 388 101L438 -197C440 -208 439 -208 424 -211C408 -214 388 -216 368 -216C193 -216 80 -119 80 20C80 79 90 158 173 252C233 319 279 356 326 394C336 402 338 401 340 390ZM430 103C428 115 429 118 441 117C522 110 589 42 589 -46C589 -109 551 -160 495 -188C483 -194 481 -194 479 -182Z",fa:"M252 262C78 262 0 135 0 39C0 -41 42 -110 123 -110C186 -110 229 -66 229 -4C229 60 182 100 133 100C106 100 96 93 83 93C70 93 67 101 67 111C67 151 127 224 229 224C335 224 381 120 381 -37C381 -140 359 -260 297 -356C237 -449 134 -534 10 -605C1 -610 -5 -615 -5 -623C-5 -629 -1 -635 8 -635C13 -635 19 -633 25 -630C158 -565 286 -489 392 -375C479 -281 531 -159 531 -28C531 146 425 262 252 262ZM629 180C598 180 574 156 574 125C574 94 598 70 629 70C660 70 684 94 684 125C684 156 660 180 629 180ZM630 -71C599 -71 576 -94 576 -125C576 -156 599 -179 630 -179C661 -179 684 -156 684 -125C684 -94 661 -71 630 -71Z",nota:"M216 125C83 125 0 70 0 2C0 -65 57 -125 206 -125C370 -125 422 -68 422 2C422 73 309 125 216 125ZM111 63C122 98 159 103 190 103C259 103 314 29 314 -31C314 -62 301 -90 268 -98C258 -101 247 -102 237 -102C201 -102 164 -78 143 -50C123 -27 108 7 108 39C108 47 109 55 111 63Z"};
+const $=id=>document.getElementById(id);
+const MINUTI=5,OBIETTIVO=MINUTI*60; // secondi di gioco al giorno
+const SUPERATA=6,MAX=10; // forza che chiude una tappa, forza massima
+const NAT=[0,2,4,5,7,9,11],IT=['Do','Re','Mi','Fa','Sol','La','Si'],EN='CDEFGAB';
+const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+
+// ---------- note ----------
+// Una voce da imparare: tipo (t tasto, g chiave di violino, b chiave di basso, d diesis, e bemolle) + nota.
+// Per t, d, e il numero è la classe (0–11); per g e b è la nota MIDI (60 = Do centrale).
+const TIPO=id=>id[0],NUM=id=>+id.slice(1),pcDi=id=>NUM(id)%12,rigo=id=>'gb'.includes(id[0]);
+const nome=id=>{const p=pcDi(id),k=TIPO(id);return k==='d'?IT[NAT.indexOf(p-1)]+'♯':k==='e'?IT[NAT.indexOf(p+1)]+'♭':IT[NAT.indexOf(p)]};
+const sigla=id=>{const p=pcDi(id),k=TIPO(id);return k==='d'?EN[NAT.indexOf(p-1)]+'♯':k==='e'?EN[NAT.indexOf(p+1)]+'♭':EN[NAT.indexOf(p)]};
+const nomeTasto=(m,k)=>{const p=m%12;return NAT.includes(p)?IT[NAT.indexOf(p)]:nome((k==='e'?'e':'d')+p)};
+const art=n=>'il '+n;
+const TIP={t0:'È il tasto bianco subito a sinistra dei due tasti neri.',t2:'È in mezzo ai due tasti neri.',t4:'È subito a destra dei due tasti neri.',
+ t5:'È subito a sinistra dei tre tasti neri.',t7:'È tra il primo e il secondo dei tre tasti neri.',t9:'È tra il secondo e il terzo dei tre tasti neri.',t11:'È subito a destra dei tre tasti neri.',
+ g60:'È il Do centrale: sta sotto il rigo, con una lineetta tutta sua.',g62:'È appeso sotto il rigo, senza lineetta.',g64:'È sulla prima linea, la più bassa.',g65:'È nel primo spazio dal basso.',g67:'È sulla seconda linea, dove si arrotola la chiave di violino.',
+ g69:'È nel secondo spazio dal basso.',g71:'È sulla linea di mezzo.',g72:'È nel terzo spazio dal basso.',g74:'È sulla quarta linea dal basso.',g76:'È nell’ultimo spazio in alto.',g77:'È sulla linea più alta.',
+ b60:'È ancora il Do centrale: qui sta sopra il rigo, con la sua lineetta.',b59:'È appoggiato sopra il rigo, senza lineetta.',b57:'È sulla linea più alta.',b55:'È nell’ultimo spazio in alto.',b53:'È sulla quarta linea, tra i due puntini della chiave di basso.',
+ b52:'È nel terzo spazio dal basso.',b50:'È sulla linea di mezzo.',b48:'È nel secondo spazio dal basso.',b47:'È sulla seconda linea dal basso.',b45:'È nel primo spazio dal basso.',b43:'È sulla prima linea, la più bassa.'};
+const tip=id=>TIP[id]||(TIPO(id)==='d'?`Il diesis ♯ alza la nota: è il tasto nero subito a destra del ${IT[NAT.indexOf(pcDi(id)-1)]}.`:`Il bemolle ♭ abbassa la nota: è il tasto nero subito a sinistra del ${IT[NAT.indexOf(pcDi(id)+1)]}.`);
+const TAPPE=[
+ {t:'Do, Re, Mi',d:'Sulla tastiera, intorno ai due tasti neri',v:['t0','t2','t4']},
+ {t:'Fa, Sol',d:'Sulla tastiera, vicino ai tre tasti neri',v:['t5','t7']},
+ {t:'La, Si',d:'Sulla tastiera: ora le conosci tutte',v:['t9','t11']},
+ {t:'Do, Re, Mi sul rigo',d:'Chiave di violino, dal Do centrale',v:['g60','g62','g64']},
+ {t:'Fa, Sol sul rigo',d:'Chiave di violino',v:['g65','g67']},
+ {t:'La, Si, Do sul rigo',d:'Chiave di violino, fino al Do acuto',v:['g69','g71','g72']},
+ {t:'Re, Mi, Fa acuti',d:'Chiave di violino, in cima al rigo',v:['g74','g76','g77']},
+ {t:'Do, Si, La nel basso',d:'Chiave di basso, per la mano sinistra',v:['b60','b59','b57']},
+ {t:'Sol, Fa nel basso',d:'Chiave di basso',v:['b55','b53']},
+ {t:'Mi, Re, Do nel basso',d:'Chiave di basso',v:['b52','b50','b48']},
+ {t:'Si, La, Sol gravi',d:'Chiave di basso, in fondo al rigo',v:['b47','b45','b43']},
+ {t:'Do♯, Re♯',d:'I primi tasti neri: i diesis',v:['d1','d3']},
+ {t:'Fa♯, Sol♯, La♯',d:'Gli altri diesis',v:['d6','d8','d10']},
+ {t:'Re♭, Mi♭',d:'Gli stessi tasti neri, con l’altro nome',v:['e1','e3']},
+ {t:'Sol♭, La♭, Si♭',d:'Gli altri bemolli',v:['e6','e8','e10']}];
+const LIVELLI=['Prime note','Orecchio curioso','Mani sui tasti','Buona memoria','Lettura sicura','Pianista in erba','Pianista di casa','Pianista da salotto','Pianista da concerto'];
+
+// ---------- stato salvato ----------
+const CHIAVE='notePiano',vuoto=()=>({v:1,xp:0,tappa:-1,voci:{},stelle:{},giorni:{},suono:true,sigle:false});
+let st=vuoto();
+try{const o=JSON.parse(localStorage.getItem(CHIAVE)||'{}');if(o&&typeof o==='object')for(const k in st)if(typeof o[k]===typeof st[k]&&o[k]!==null)st[k]=o[k];st.tappa=Math.max(-1,Math.min(TAPPE.length-1,st.tappa|0))}catch(e){}
+const salva=()=>{try{localStorage.setItem(CHIAVE,JSON.stringify(st))}catch(e){}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const oggi=()=>iso(new Date());
+const giorno=()=>st.giorni[oggi()]||(st.giorni[oggi()]={sec:0,ok:0,tot:0,nuove:0});
+const fatto=k=>!!(st.giorni[k]&&st.giorni[k].sec>=OBIETTIVO);
+function serie(){let n=0;const d=new Date();if(!fatto(iso(d)))d.setDate(d.getDate()-1);while(fatto(iso(d))){n++;d.setDate(d.getDate()-1)}return n}
+function settimana(){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return GIORNI.map(()=>{const k=iso(d);d.setDate(d.getDate()+1);return{k,ok:fatto(k)}})}
+const soglia=l=>500*l*(l-1); // punti per arrivare al livello l: 0, 1000, 3000, 6000…
+const livello=()=>{let l=1;while(st.xp>=soglia(l+1))l++;return l};
+const titolo=l=>LIVELLI[Math.min(l,LIVELLI.length)-1];
+const voce=id=>st.voci[id]||(st.voci[id]={f:0,n:0,ok:0,g:''});
+const forza=id=>st.voci[id]?st.voci[id].f:0;
+const superata=i=>TAPPE[i].v.every(id=>forza(id)>=SUPERATA)||(st.stelle[i]||0)>0;
+function aggiornaStelle(i){const m=Math.min(...TAPPE[i].v.map(forza)),s=m>=MAX?3:m>=8?2:m>=SUPERATA?1:0;if(s>(st.stelle[i]||0)){st.stelle[i]=s;return true}return false}
+const puoAprire=()=>st.tappa<0||(st.tappa<TAPPE.length-1&&superata(st.tappa)&&giorno().nuove<(st.tappa<2?2:1)); // due tappe nuove al giorno all'inizio, poi una;
+
+// ---------- suono ----------
+let ac=null;const CAMP={A2:45,Ds3:51,A3:57,Ds4:63,A4:69,C5:72},buf={};
+function audio(){
+  if(!ac){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+    const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A();
+    for(const k in CAMP)fetch('audio/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).then(b=>buf[k]=b).catch(()=>{})}
+  if(ac.state!=='running')ac.resume().catch(()=>{});return ac}
+function suona(m,dopo=0){
+  if(!st.suono||!audio())return;const t=ac.currentTime+dopo+.01,g=ac.createGain();g.connect(ac.destination);
+  const k=Object.keys(CAMP).filter(k=>buf[k]).sort((a,b)=>Math.abs(CAMP[a]-m)-Math.abs(CAMP[b]-m))[0];
+  if(k){const s=ac.createBufferSource();s.buffer=buf[k];s.playbackRate.value=2**((m-CAMP[k])/12);g.gain.value=.9;s.connect(g);s.start(t)}
+  else{const o=ac.createOscillator();o.type='triangle';o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+1);o.connect(g);o.start(t);o.stop(t+1.05)}}
+
+// ---------- disegni ----------
+const passo=m=>NAT.indexOf(m%12)+7*(Math.floor(m/12)-1); // gradino sul rigo: Do centrale = 28
+function pentagramma(note,o){ // note: [{m,x,c}]
+  const s=12,h=o.h||150,top=o.top||46,bot=top+4*s,b0=o.chiave==='b'?18:30,sc=s/250,y=p=>bot-(p-b0)*s/2,W=o.w;
+  let r=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${o.dice}">`;
+  for(let i=0;i<5;i++)r+=`<line x1="8" x2="${W-8}" y1="${bot-i*s}" y2="${bot-i*s}" stroke="#1a2140" stroke-width="1.4"/>`;
+  r+=o.chiave==='b'?`<path d="${GL.fa}" transform="translate(16 ${bot-3*s}) scale(${sc} ${-sc})" fill="#1a2140"/>`:`<path d="${GL.sol}" transform="translate(14 ${bot-s}) scale(${sc} ${-sc})" fill="#1a2140"/>`;
+  for(const n of note){const p=passo(n.m);
+    for(const l of p<b0-1?[b0-2]:p>b0+9?[b0+10]:[])r+=`<line x1="${n.x-8}" x2="${n.x+28}" y1="${y(l)}" y2="${y(l)}" stroke="${n.c}" stroke-width="1.6"/>`;
+    r+=`<path d="${GL.nota}" transform="translate(${n.x} ${y(p)}) scale(${sc} ${-sc})" fill="${n.c}"/>`}
+  return r+(o.extra||'')+'</svg>'}
+const rigoDi=id=>`<div class="foglio">${pentagramma([{m:NUM(id),x:126,c:'#1a2140'}],{chiave:TIPO(id),w:200,h:128,top:38,dice:`Una nota in chiave di ${TIPO(id)==='b'?'basso':'violino'}`})}</div>`;
+function disegnaSettimana(){
+  const w=settimana(),dx=39;
+  return pentagramma(w.map((g,i)=>({m:60+NAT[i],x:62+i*dx,c:g.ok?'#c47a00':'#c3cae0'})),{w:340,h:142,top:24,dice:'Le sette note della settimana',
+    extra:w.map((g,i)=>`<text x="${72+i*dx}" y="112" text-anchor="middle" font-size="14" font-weight="700" font-family="Archivo,sans-serif" fill="${g.ok?'#1a2140':'#6b7391'}">${IT[i]}</text><text x="${72+i*dx}" y="131" text-anchor="middle" font-size="12" font-weight="${g.k===oggi()?700:400}" ${g.k===oggi()?'text-decoration="underline"':''} font-family="Inter,sans-serif" fill="#565e7d">${GIORNI[i]}</text>`).join('')})}
+function suonaSettimana(){settimana().filter(g=>g.ok).forEach((g,i)=>suona(60+NAT[new Date(g.k+'T12:00').getDay()?new Date(g.k+'T12:00').getDay()-1:6],i*.38))}
+function tastiera(da,a,o){ // da, a: tasti bianchi; o.segni {midi:[classe,scritta]}
+  const el=document.createElement('div');el.className='tw';const t=document.createElement('div');t.className='tast';el.append(t);
+  const bianchi=[];for(let m=da;m<=a;m++)if(NAT.includes(m%12))bianchi.push(m);const L=100/bianchi.length;
+  for(let m=da;m<=a;m++){const b=document.createElement('button'),bia=NAT.includes(m%12),s=(o.segni||{})[m];b.type='button';b.dataset.m=m;b.className=bia?'b':'n';
+    if(!bia){const i=bianchi.filter(x=>x<m).length;b.style.left=i*L-L*.31+'%';b.style.width=L*.62+'%'}
+    if(s){b.classList.add(s[0]);b.textContent=s[1]||''}
+    if(o.dc&&m===60)b.classList.add('dc');
+    b.setAttribute('aria-label',s&&s[1]?s[1]:(bia?'Tasto bianco ':'Tasto nero ')+(m-da+1)+(s?', evidenziato':''));
+    if(o.tocca)b.onclick=()=>o.tocca(m,b);else b.tabIndex=-1;t.append(b)}
+  if(o.dc&&da<=60&&a>=60){const p=document.createElement('p');p.className='legdc';p.textContent='Do centrale';p.style.marginTop='16px';el.append(p)}
+  return el}
+function segna(cls,m,txt){const b=document.querySelector(`#campo .tast [data-m="${m}"]`);if(b){b.classList.remove('q','ok','no');b.classList.add(cls);b.textContent=txt}}
+const finestra=id=>{const m=NUM(id);return !rigo(id)?[60,76]:TIPO(id)==='g'?(m<=72?[60,72]:[65,77]):(m>=48?[48,60]:[41,53])};
+const tastiDi=(id,[a,b])=>{if(rigo(id))return[NUM(id)];const r=[];for(let m=a;m<=b;m++)if(m%12===pcDi(id))r.push(m);return r};
+
+// ---------- casa ----------
+const stelle=n=>`<span class="stelle" role="img" aria-label="${n} stelle su 3">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;
+const min=s=>{const m=Math.max(1,Math.ceil(s/60));return m===1?'1 minuto':m+' minuti'};
+function casa(){
+  const g=st.giorni[oggi()]||{sec:0},ok=g.sec>=OBIETTIVO,l=livello(),n=serie();
+  $('oggi').textContent=ok?'Per oggi hai finito. Ci vediamo domani!':g.sec>5?`Hai già cominciato: ${g.sec>OBIETTIVO-60?'manca':'mancano'} ${min(OBIETTIVO-g.sec)}.`:st.tappa<0?'Impara a riconoscerle con cinque minuti al giorno.':'I tuoi cinque minuti di oggi ti aspettano.';
+  $('casaBar').firstChild.style.width=Math.min(100,g.sec/OBIETTIVO*100)+'%';
+  $('via').textContent=ok?'Gioca altri 2 minuti':g.sec>5?'Riprendi':st.tappa<0?'Comincia dalla prima nota':'Inizia i 5 minuti di oggi';
+  $('sett').innerHTML=disegnaSettimana();
+  $('numeri').innerHTML=`<div><b>${n}</b>${n===1?'giorno':'giorni'} di fila</div><div><b>${st.xp.toLocaleString('it-IT')}</b>punti</div><div><b>${l}</b>livello: ${titolo(l)}</div>`;
+  $('tappe').innerHTML=TAPPE.map((t,i)=>{const f=i<=st.tappa&&superata(i),o=i===Math.max(0,st.tappa)&&!f;return `<li class="${f?'fatta':o?'ora':'poi'}"><button type="button" data-i="${i}"><span class="n">${i+1}</span><span class="x"><b>${t.t}</b><small>${t.d}</small></span>${i<=st.tappa?stelle(st.stelle[i]||0):''}</button></li>`}).join('');
+  $('oSuono').checked=st.suono;$('oSigle').checked=st.sigle}
+$('via').onclick=()=>comincia();
+$('sett').onclick=()=>{if(settimana().some(g=>g.ok))suonaSettimana();else{NAT.forEach((p,i)=>suona(60+p,i*.38))}};
+$('oSuono').onchange=e=>{st.suono=e.target.checked;salva()};
+$('oSigle').onchange=e=>{st.sigle=e.target.checked;salva()};
+function finestraDi(h,testo,azioni){const d=$('dlg');d.innerHTML=`<h2 id="dlgT">${h}</h2><p>${testo}</p>`;azioni.concat([['Chiudi','sec',()=>{}]]).forEach(([t,c,f])=>{const b=document.createElement('button');b.className=c;b.textContent=t;b.onclick=()=>{d.close();f()};d.append(b)});d.showModal()}
+$('tappe').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,t=TAPPE[i];
+  const righe=t.v.map(id=>`<b>${nome(id)}</b>: ${tip(id).replace(/^È /,'è ').replace(/^Il /,'il ')}`).join('<br>');
+  if(i<=st.tappa)finestraDi(t.t,righe,[['Ripassa solo queste','cta',()=>comincia(i)]]);
+  else if(i===0)finestraDi(t.t,righe,[['Comincia','cta',()=>comincia()]]);
+  else finestraDi(t.t,'Arriverà da sola andando avanti. Se conosci già tutte le note delle tappe prima, puoi partire da qui.',[['Le so già, parto da qui','cta',()=>{
+    for(let k=0;k<i;k++){TAPPE[k].v.forEach(id=>{const o=voce(id);o.f=Math.max(o.f,SUPERATA)});aggiornaStelle(k)}
+    st.tappa=i-1;giorno().nuove=0;salva();comincia()}]])};
+$('reset').onclick=()=>finestraDi('Ricominciare da capo?','Si cancellano punti, stelle e giorni salvati su questo dispositivo. Non si può annullare.',[['Sì, cancella tutto','cta',()=>{const{suono,sigle}=st;st={...vuoto(),suono,sigle};salva();casa()}]]);
+
+// ---------- partita ----------
+let G=null,orologio=null;
+const vista=gioca=>{$('casa').hidden=gioca;$('gioco').hidden=!gioca;scrollTo(0,0)};
+function comincia(solo){
+  audio();const g=giorno();
+  G={solo,fine:g.sec>=OBIETTIVO?120:OBIETTIVO-g.sec,sec:0,ok:0,tot:0,punti:0,fila:0,ripeti:[],ultima:null,sbagliate:{},cartaSec:0,sbloccate:0,intro:[],liv:livello(),finita:false,eraFatto:fatto(oggi())};
+  vista(true);barra();let prima=performance.now();clearInterval(orologio);
+  // Conta solo il tempo in cui si gioca davvero: pagina visibile e al massimo 25 secondi per schermata.
+  orologio=setInterval(()=>{const ora=performance.now(),d=Math.min(1,(ora-prima)/1000);prima=ora;if(!G||G.finita||document.hidden||G.cartaSec>25)return;G.cartaSec+=d;G.sec+=d;giorno().sec+=d;barra()},250);
+  avanti()}
+function barra(){const p=Math.min(100,(G.eraFatto?G.sec/G.fine:giorno().sec/OBIETTIVO)*100);$('gBar').firstChild.style.width=p+'%';$('gBar').setAttribute('aria-valuenow',Math.round(p));$('punti').textContent=G.punti}
+function esci(){clearInterval(orologio);G=null;salva();vista(false);casa();$('via').focus({preventScroll:true})}
+$('esci').onclick=esci;
+addEventListener('pagehide',()=>{if(G)salva()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G)salva()}else if(!G)casa()});
+const caso=a=>a[Math.floor(Math.random()*a.length)];
+function campo(...n){$('campo').replaceChildren(...n);G.cartaSec=0}
+const nodo=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e};
+function scheda(h,extra,bot,f){const c=nodo('div','carta');c.append(nodo('h2','',h),...extra);const b=nodo('button','cta',bot);b.onclick=f;c.append(b);campo(c);b.focus({preventScroll:true})}
+
+function avanti(){
+  if(!G)return;
+  if(G.intro.length)return presenta(G.intro.shift());
+  if(G.sec>=G.fine)return finale();
+  if(G.solo===undefined&&puoAprire()&&(G.fine-G.sec>45||st.tappa<0)){
+    st.tappa++;giorno().nuove++;G.intro=[...TAPPE[st.tappa].v];salva();
+    return scheda('Note nuove: '+TAPPE[st.tappa].t,[nodo('p','sub',TAPPE[st.tappa].d+'.')],'Fammele vedere',avanti)}
+  domanda(scegli())}
+function scegli(){
+  G.ripeti.forEach(r=>r.tra--);const r=G.ripeti.findIndex(r=>r.tra<=0&&r.id!==G.ultima);if(r>=0)return G.ripeti.splice(r,1)[0].id;
+  const ora=G.solo!==undefined?G.solo:st.tappa,tutte=(G.solo!==undefined?[G.solo]:[...Array(st.tappa+1).keys()]).flatMap(i=>TAPPE[i].v.map(id=>{
+    const o=voce(id),nuova=i===ora&&!superata(i);let p=nuova?(MAX-o.f)*1.6+2:(MAX-o.f)*.45+(o.g===oggi()?.3:1.2);return{id,p:id===G.ultima?0:p}}));
+  // le note vecchie insieme pesano al massimo quanto quelle della tappa in corso
+  const nu=tutte.filter(x=>TAPPE[ora].v.includes(x.id)),ve=tutte.filter(x=>!TAPPE[ora].v.includes(x.id)),som=a=>a.reduce((s,x)=>s+x.p,0);
+  if(!superata(ora)&&som(ve)>som(nu)&&som(nu)){const k=som(nu)/som(ve);ve.forEach(x=>x.p*=k)}
+  let t=Math.random()*som(tutte);for(const x of tutte)if(x.p&&(t-=x.p)<=0)return x.id;return tutte.find(x=>x.p).id}
+
+function presenta(id){
+  const f=finestra(id),n=nome(id),m=tastiDi(id,f)[0];
+  const fig=nodo('div');fig.id='figura';if(rigo(id))fig.innerHTML=rigoDi(id);
+  const h=nodo('h2','',`Questo è ${art(n)}`+(st.sigle?` <small style="color:var(--mute)">(${sigla(id)})</small>`:''));h.id='dom';
+  const p=nodo('p','',tip(id)),es=nodo('div');p.id='aiuto';es.id='esito';es.append(nodo('div','si','Toccalo sulla tastiera'));
+  let fine=false;const segni={};tastiDi(id,f).forEach(x=>segni[x]=['q',n]);
+  fig.append(tastiera(f[0],f[1],{dc:rigo(id),segni,tocca:x=>{suona(x);if(fine||!segni[x])return;fine=true;segna('ok',x,n);es.firstChild.textContent='Così! Ascoltalo.';setTimeout(()=>{if(G&&es.isConnected)avanti()},1100)}}));
+  campo(h,p,fig,es);suona(m,.15)}
+
+function domanda(id){
+  G.ultima=id;const f=finestra(id),giusti=tastiDi(id,f),n=nome(id),k=TIPO(id),chiedi=Math.random()<(rigo(id)?.6:.5)?'nome':'trova';
+  const fig=nodo('div'),h=nodo('h2'),p=nodo('p'),es=nodo('div'),ri=nodo('div');fig.id='figura';h.id='dom';p.id='aiuto';es.id='esito';ri.id='risp';es.setAttribute('aria-live','polite');
+  let chiusa=false;const mostrato=caso(giusti);
+  if(rigo(id))fig.innerHTML=rigoDi(id);
+  if(chiedi==='nome'){
+    h.textContent='Che nota è?';
+    if(!rigo(id))fig.append(tastiera(f[0],f[1],{segni:{[mostrato]:['q','']}}));
+    const scelte=rigo(id)?NAT.map(x=>'t'+x):k==='d'||k==='e'?[1,3,6,8,10].map(x=>k+x):NAT.map(x=>'t'+x).filter(v=>TAPPE.findIndex(t=>t.v.includes(v))<=st.tappa);
+    ri.className={3:'tre',5:'cinque',7:'sette'}[scelte.length]||'';
+    scelte.forEach(v=>{const b=nodo('button','',nome(v)+(st.sigle?`<small>${sigla(v)}</small>`:''));b.dataset.p=pcDi(v);b.onclick=()=>{if(chiusa)return;chiusa=true;const ok=pcDi(v)===pcDi(id);
+      b.classList.add(ok?'ok':'no');if(!ok)ri.querySelector(`[data-p="${pcDi(id)}"]`).classList.add('ok');if(!rigo(id))segna('ok',mostrato,n);suona(mostrato);esito(ok,ok?'':`Hai scelto ${nome(v)}, ma questo è ${art(n)}.`)};ri.append(b)})
+  }else{
+    h.textContent=rigo(id)?'Dove si suona?':`Dov’è ${art(n)}?`;if(st.sigle&&!rigo(id))h.append(` (${sigla(id)})`);
+    p.textContent='Tocca il tasto giusto';
+    fig.append(tastiera(f[0],f[1],{dc:rigo(id),tocca:x=>{suona(x);if(chiusa)return;
+      const ok=giusti.includes(x);
+      if(!ok&&x%12===pcDi(id)){p.textContent=`È un ${n}, ma cerca quello più ${x>giusti[0]?'grave, a sinistra':'acuto, a destra'}.`;return}
+      chiusa=true;if(ok)segna('ok',x,n);else{segna('no',x,nomeTasto(x,k));giusti.forEach(y=>segna('ok',y,n))}
+      esito(ok,ok?'':`Quello è ${art(nomeTasto(x,k))}. Cercavamo ${art(n)}.`)}}))}
+  campo(h,p,fig,ri,es);
+
+  function esito(ok,testo){
+    const o=voce(id),g=giorno();o.n++;g.tot++;G.tot++;p.textContent='';
+    if(ok){o.ok++;g.ok++;G.ok++;G.fila++;
+      // Fino alla tappa superata la forza sale a ogni risposta; poi di un punto al giorno, per ricordare a distanza di tempo.
+      if(o.f<SUPERATA||(o.f<MAX&&o.g!==oggi())){o.f++;if(o.f>=SUPERATA)o.g=oggi()}
+      const pt=10+Math.min(5,Math.floor(G.fila/3))*2;G.punti+=pt;st.xp+=pt;
+      es.append(nodo('div','si',`${G.fila>=5&&G.fila%5===0?G.fila+' di fila!':caso(['Giusto!','Esatto!','Bene!'])} +${pt}`))
+    }else{o.f=Math.max(0,o.f-2);G.fila=0;G.sbagliate[id]=1;if(!G.ripeti.some(r=>r.id===id))G.ripeti.push({id,tra:3});
+      const d=nodo('div','sbagliato');d.append(nodo('p','',`${testo} ${tip(id)}`));const b=nodo('button','cta','Ho capito');b.onclick=()=>avanti();d.append(b);es.append(d);b.focus({preventScroll:true});d.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    const i=TAPPE.findIndex(t=>t.v.includes(id)),prima=st.stelle[i]||0,su=aggiornaStelle(i);salva();barra();
+    if(ok)setTimeout(()=>{if(!G||!es.isConnected)return;if(su)premio(i,prima);else avanti()},850)}}
+
+function premio(i,prima){
+  if(!prima)G.sbloccate++;[0,4,7,12].forEach((x,j)=>suona(60+x,j*.11));
+  const domani=i===st.tappa&&i<TAPPE.length-1&&G.solo===undefined&&!puoAprire();
+  scheda(prima?'Una stella in più':'Tappa superata!',[nodo('div','big',stelle(st.stelle[i]).replace('class="stelle"','class="stelle" style="font-size:inherit"')),
+    nodo('p','',prima?`Ricordi ancora ${TAPPE[i].t}.`:`Ora conosci ${TAPPE[i].t}.`+(domani?' Domani arrivano note nuove: adesso ripassiamo.':''))],'Continua',avanti)}
+
+function finale(){
+  G.finita=true;clearInterval(orologio);const g=giorno();if(!G.eraFatto&&G.fine-G.sec<=0)g.sec=Math.max(g.sec,OBIETTIVO);salva();
+  const n=serie(),l=livello(),sb=Object.keys(G.sbagliate).slice(0,4),w=settimana().filter(x=>x.ok).length;
+  const fo=nodo('div','foglio',disegnaSettimana()),nu=nodo('div','fatti',`<div><b>${G.punti}</b>punti</div><div><b>${G.tot?Math.round(G.ok/G.tot*100):0}%</b>giuste</div><div><b>${n}</b>${n===1?'giorno':'giorni'} di fila</div>`);
+  const ex=[nodo('p','',G.eraFatto?'Un ripasso in più fa sempre bene.':w===7?'Settimana completa: ecco la scala intera.':`Hai acceso il ${IT[(new Date().getDay()+6)%7]} di oggi.`),fo,nu];
+  if(l>G.liv)ex.push(nodo('p','',`<b>Nuovo livello ${l}: ${titolo(l)}</b>`));
+  if(sb.length)ex.push(nodo('div','ripassa','<b>Da rivedere la prossima volta</b><br>'+sb.map(id=>nome(id)+(rigo(id)?` in chiave di ${TIPO(id)==='b'?'basso':'violino'}`:'')).join(', ')));
+  scheda(G.eraFatto?'Fatto!':'Cinque minuti fatti!',ex,'Finito',esci);suonaSettimana()}
+
+casa();
+window.notePiano={stato:()=>st,partita:()=>G,TAPPE};
+if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
